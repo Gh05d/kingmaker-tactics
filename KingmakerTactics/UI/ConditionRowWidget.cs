@@ -150,7 +150,8 @@ namespace KingmakerTactics.UI {
                     || condition.Property == ConditionProperty.ABMinusAC
                     || condition.Property == ConditionProperty.EnemyHDMinusPartyLevel
                     || condition.Property == ConditionProperty.WithinRange
-                    || condition.Property == ConditionProperty.AdjacentEnemyCount;
+                    || condition.Property == ConditionProperty.AdjacentEnemyCount
+                    || condition.Property == ConditionProperty.EngagedEnemyCount;
 
                 if (propNeedsOperator) {
                     // Operator selector where the "<" label was
@@ -569,7 +570,8 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
-                        ConditionProperty.AdjacentEnemyCount
+                        ConditionProperty.AdjacentEnemyCount,
+                        ConditionProperty.EngagedEnemyCount
                     };
                 case ConditionSubject.Ally:
                 case ConditionSubject.AllyByName:
@@ -588,7 +590,8 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
-                        ConditionProperty.AdjacentEnemyCount
+                        ConditionProperty.AdjacentEnemyCount,
+                        ConditionProperty.EngagedEnemyCount
                     };
                 case ConditionSubject.AllyCount:
                     return new List<ConditionProperty> {
@@ -605,7 +608,8 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.AbilityDamage,
                         ConditionProperty.NegativeLevels,
                         ConditionProperty.IsFlanked,
-                        ConditionProperty.AdjacentEnemyCount
+                        ConditionProperty.AdjacentEnemyCount,
+                        ConditionProperty.EngagedEnemyCount
                     };
                 case ConditionSubject.Enemy:
                 case ConditionSubject.EnemyBiggestThreat:

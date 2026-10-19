@@ -571,6 +571,7 @@ namespace KingmakerTactics.Engine {
             notExecutableWarn.Reset();
             lastReactiveTickTime = 0;
             ActiveRuleTracker.Reset();
+            ConditionEvaluator.ResetEngagedTraceCache();
         }
 
         static string FormatTarget(ResolvedTarget target) {
