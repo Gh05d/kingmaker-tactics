@@ -68,11 +68,13 @@ namespace KingmakerTactics.UI {
             var subjectNames = EnumLabels.NamesFor<ConditionSubject>();
             PopupSelector.CreateInRow(root, "Subject", 0.15f, subjectNames,
                 (int)condition.Subject, v => {
+                    var oldProperty = condition.Property;
                     condition.Subject = (ConditionSubject)v;
                     // Reset property to first valid for new subject
                     var validProps = GetPropertiesForSubject(condition.Subject);
                     if (!validProps.Contains(condition.Property) && validProps.Count > 0)
                         condition.Property = validProps[0];
+                    ClearValue2OnResourceSwitch(oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -85,7 +87,9 @@ namespace KingmakerTactics.UI {
             propertySelector = PopupSelector.CreateInRow(root, "Property", 0.21f,
                 propNames, propIdx, v => {
                     var currentProps = GetPropertiesForSubject(condition.Subject);
+                    var oldProperty = condition.Property;
                     if (v < currentProps.Count) condition.Property = currentProps[v];
+                    ClearValue2OnResourceSwitch(oldProperty);
                     onChanged?.Invoke();
                     Rebuild();
                 });
@@ -388,14 +392,27 @@ namespace KingmakerTactics.UI {
                     // Value2 ally-pin: empty = use party-best AB (legacy), set = compute
                     // margin against THIS ally's AB ("Wenduag struggles to hit → buff her").
                     bool hasAbAllyPin = condition.Property == ConditionProperty.ABMinusAC;
-                    float valFlex = hasAbAllyPin ? 0.14f : 0.37f;   // old spans 0.51–0.65 / 0.51–0.88
+                    // Resource: Value = resource GUID, Value2 = optional amount (empty = legacy ">0").
+                    bool hasResourceAmount = condition.Property == ConditionProperty.Resource;
+                    float valFlex = hasAbAllyPin || hasResourceAmount ? 0.14f : 0.37f;   // old spans 0.51–0.65 / 0.51–0.88
 
                     var valueInput = UIHelpers.CreateTMPInputFieldInRow(root, "Value",
-                        60f, valFlex, condition.Value ?? "", 16f);
+                        60f, valFlex, condition.Value ?? "", 16f,
+                        placeholderText: hasResourceAmount ? "condition.resourceGuid".i18n() : null);
                     valueInput.onEndEdit.AddListener(v => {
                         condition.Value = v;
                         onChanged?.Invoke();
                     });
+
+                    if (hasResourceAmount) {
+                        var resAmountInput = UIHelpers.CreateTMPInputFieldInRow(root, "ResourceAmount",
+                            60f, 0.22f, condition.Value2 ?? "", 16f,
+                            TMP_InputField.ContentType.IntegerNumber, "condition.resourceAmount".i18n());
+                        resAmountInput.onEndEdit.AddListener(v => {
+                            condition.Value2 = v;   // empty allowed: returns to legacy ">0"
+                            onChanged?.Invoke();
+                        });
+                    }
 
                     if (hasAbAllyPin) {
                         CreateAllyPicker(root, 0.22f, "ABAllyPin",
@@ -407,6 +424,15 @@ namespace KingmakerTactics.UI {
 
             // Delete button
             Widgets.IconButton(root.transform, "DelBtn", Icon.X, Theme.IconSmall, () => onDelete?.Invoke());
+        }
+
+        // Value2 means different things per property (Resource amount vs. ally pin vs. count
+        // threshold). A value typed under one meaning must not leak into another, so entering
+        // or leaving Resource drops it.
+        void ClearValue2OnResourceSwitch(ConditionProperty oldProperty) {
+            if (oldProperty == condition.Property) return;
+            if (oldProperty == ConditionProperty.Resource || condition.Property == ConditionProperty.Resource)
+                condition.Value2 = "";
         }
 
         void CreateEqOperator(GameObject root, float flexibleWidth, string name) {
@@ -534,6 +560,7 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.HasDescriptorEffect,
                         ConditionProperty.ImmuneToEnergy,
                         ConditionProperty.SpellSlotsAtLevel, ConditionProperty.SpellSlotsAboveLevel,
+                        ConditionProperty.Resource,
                         ConditionProperty.Alignment,
                         ConditionProperty.HasClass,
                         ConditionProperty.IsSummon,
