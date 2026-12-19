@@ -7,7 +7,9 @@ set -u
 cd "$(dirname "$0")/.."
 
 FORK_POINT=abb2cb9   # 2026-10-03, last commit shared with wrath/master
-SKIP="5df1431"       # Arcane Reservoir row: Arcanist does not exist in Kingmaker
+# 5df1431: Arcane Reservoir row, Arcanist does not exist in Kingmaker
+# 5f32aab: badge bind postfixes, ported from Kingmaker to Wrath
+SKIP="5df1431 5f32aab"
 
 git fetch -q wrath || { echo "could not fetch remote 'wrath'" >&2; exit 2; }
 messages=$(git log --format=%B "$FORK_POINT"..HEAD)
