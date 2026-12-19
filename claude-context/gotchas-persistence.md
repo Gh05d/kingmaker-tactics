@@ -28,5 +28,6 @@ Operative rules for `Persistence/` and every code path that saves rules or prese
 
 ## JSON Format
 
+- **Every serialized member needs `[JsonProperty]`** (Kingmaker IL: `DefaultJsonSettings.Initialize` sets `JsonConvert.DefaultSettings` with `OptInContractResolver`). Unmarked members vanish silently, the output is just `{"$id": "1"}`; pack export was broken this way up to 1.0.5. Wrath never sets the global defaults, so ported code works there and fails here. Plain unit tests do not see it: serialize with the game's resolver (`PackBundleTests`). `BuffIndexCache.IndexFile` has the same gap, harmless only because nothing calls `TryLoad`.
 - **Preset JSON uses numeric enum indices** (Newtonsoft default — no `StringEnumConverter`). Hand-patching needs cross-check against `Models/Enums.cs`; removals shift later indices. Safer: edit via Presets tab in-game. Consequence: **enum members are APPEND-ONLY** — never reorder or delete.
 - Config lives per-save at `{ModPath}/UserSettings/tactics-{GameId}.json` (`ConfigManager`); `SafeConditionConverter` drops unknown enum indices on load.

@@ -143,10 +143,14 @@ namespace KingmakerTactics.UI {
                 Theme.StatusOk);
         }
 
-        /// <summary>Clipboard wire format for a shared pack. Presets are inlined copies.</summary>
+        /// <summary>
+        /// Clipboard wire format for a shared pack. Presets are inlined copies.
+        /// [JsonProperty] is required: the game's global JsonConvert.DefaultSettings are opt-in,
+        /// unmarked members are dropped silently on export and import.
+        /// </summary>
         public class PackBundle {
-            public TacticsPack Pack;
-            public List<TacticsRule> Presets;
+            [Newtonsoft.Json.JsonProperty] public TacticsPack Pack;
+            [Newtonsoft.Json.JsonProperty] public List<TacticsRule> Presets;
         }
 
         static void CreateMemberEditor(Transform parent, TacticsPack pack, Action onChanged,
