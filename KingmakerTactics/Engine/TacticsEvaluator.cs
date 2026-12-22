@@ -54,6 +54,24 @@ namespace KingmakerTactics.Engine {
             Log.Engine.Trace($"  reactive tick requested: {reason}");
         }
 
+        /// <summary>
+        /// Party-AI attacks a ready rule is waiting for (see HasCrossSlotConflict). A full
+        /// attack can fill the whole round and the next one follows at once (Wrath, deck
+        /// 2026-12-16: first swing 70 ms later), so polling misses the gap. The end of the
+        /// awaited attack therefore triggers the evaluation itself.
+        /// </summary>
+        static readonly HashSet<UnitCommand> awaitedAttacks = new HashSet<UnitCommand>();
+
+        /// <summary>Called for every ended command. No ReactiveTickMinSpacing here: each
+        /// awaited attack has acted and ends once, so this cannot loop, and a suppressed
+        /// request would cost the waiting rule a whole round.</summary>
+        internal static void OnCommandEnded(UnitCommand command, string reason) {
+            if (awaitedAttacks.Count == 0 || !awaitedAttacks.Remove(command)) return;
+            if (forceNextTick || !Game.Instance.Player.IsInCombat) return;
+            forceNextTick = true;
+            Log.Engine.Trace($"  reactive tick requested: awaited {reason}");
+        }
+
         public static void Tick(float gameTimeSec) {
             if (TurnBasedGate.IsActive()) return;
             // Save load: Player.Party → UpdateCharacterLists NREs until the load finishes
@@ -67,6 +85,7 @@ namespace KingmakerTactics.Engine {
             // cleanup with cooldowns honored.
             if (!inCombat && wasInCombat) {
                 wasInCombat = false;
+                awaitedAttacks.Clear();
                 PlayerCommandGuard.Reset();
                 ActiveRuleTracker.Reset();
                 notExecutableWarn.Reset();
@@ -360,10 +379,21 @@ namespace KingmakerTactics.Engine {
                 // behind-running-Move; every other overlap is ours to prevent. Applies to
                 // Standard rules too: a Standard cast issued over a pending Move ability
                 // would be cut down the moment that Move's cooldown expires.
+                UnitCommand foreignAttack = null;
                 if (slot.HasValue && ActionSlots.NeedsCrossSlotCheck(rule.Action.Type)
-                    && HasCrossSlotConflict(unit, slot.Value, out var conflictReason)) {
+                    && HasCrossSlotConflict(unit, slot.Value, out var conflictReason, out foreignAttack)) {
                     Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): unit busy — {conflictReason}");
                     continue;
+                }
+
+                // The guard let us through because the occupant is the party AI's auto-attack.
+                // End it now, or a pending one starts later on top of our animation and aborts
+                // it. The AI waits while our command is unfinished (AiBrainController.CanInterrupt)
+                // and attacks again afterwards. Same engine call as TickBrain's own cleanup.
+                if (foreignAttack != null) {
+                    Log.Engine.Trace($"  {unit.CharacterName}: {slot.Value} cancels foreign attack in {foreignAttack.Type} (re-issued by the party AI)");
+                    var attack = foreignAttack;
+                    unit.Commands.InterruptAll(c => ReferenceEquals(c, attack));
                 }
 
                 if (CommandExecutor.Execute(rule.Action, unit, target, out var issuedCmd)) {
@@ -491,8 +521,13 @@ namespace KingmakerTactics.Engine {
             }
         }
 
-        static bool HasCrossSlotConflict(UnitEntityData unit, UnitCommand.CommandType issuing, out string reason) {
+        // `foreignAttack` is set on a clean pass when the guard let us through only because the
+        // occupant is the party AI's auto-attack in a slot other than Move: the caller must
+        // interrupt it before issuing. Move needs no help, Run(Move) removes the paired
+        // Standard command itself.
+        static bool HasCrossSlotConflict(UnitEntityData unit, UnitCommand.CommandType issuing, out string reason, out UnitCommand foreignAttack) {
             reason = null;
+            foreignAttack = null;
             // Our own command parked in Commands.Queue: the engine will run it when the slot
             // frees, but ANY Run() we do now clears that queue first (m_Queue.Clear() in
             // UnitCommands.Run) — including a Move rule "overlapping" it. Wait.
@@ -522,6 +557,23 @@ namespace KingmakerTactics.Engine {
                 bool approaching = !cmd.IsStarted && !cmd.IsUnitEnoughClose; // KM property (engine-verification.md §10)
                 bool own = PlayerCommandGuard.IsOurs(unit, cmd);
                 bool isCast = cmd is UnitUseAbility;
+                // Every command the party AI issues carries an AiAction (AiBrainController.
+                // SelectAction, engine-verification.md §3); a click never does. An attack without
+                // one is the player's order or the weapon attack a touch spell delivers: leave it
+                // alone. (Move keeps overriding it, unchanged.)
+                if (cmd is UnitAttack && !own && cmd.AiAction == null && issuing != UnitCommand.CommandType.Move) {
+                    reason = $"foreign attack in {occupied} not started by the party AI";
+                    return true;
+                }
+                // A full attack lands its swings one after another (KM IL: UnitAttack.OnAction
+                // returns None until m_AttackIndex reaches m_AllAttacks.Count). Once the first has
+                // acted the action is spent, so cancelling now would only throw the remaining
+                // swings away. Wait for its end (OnCommandEnded).
+                if (cmd is UnitAttack && !own && cmd.IsActed && issuing != UnitCommand.CommandType.Move) {
+                    reason = $"foreign attack in {occupied} already landing its swings";
+                    awaitedAttacks.Add(cmd);
+                    return true;
+                }
                 var verdict = ActionSlots.CheckConflict(issuing, occupied, cmd.IsStarted, approaching, own, isCast, issuingOnCooldown, standardRemaining);
                 string what = (own ? "own " : "foreign ") + (cmd is UnitUseAbility ua ? (ua.Spell?.Name ?? "ability") : "attack");
                 switch (verdict) {
@@ -540,6 +592,8 @@ namespace KingmakerTactics.Engine {
                     default:
                         if (issuing == UnitCommand.CommandType.Move && occupied == UnitCommand.CommandType.Standard)
                             Log.Engine.Trace($"  {unit.CharacterName}: Move will cancel {what} in Standard (engine command, re-issued by the party AI)");
+                        else if (!own && !isCast)
+                            foreignAttack = cmd;
                         else
                             Log.Engine.Trace($"  {unit.CharacterName}: {issuing} may overlap pending {what} in {occupied} — engine holds Standard for {standardRemaining:F1}s");
                         break;
@@ -566,6 +620,7 @@ namespace KingmakerTactics.Engine {
             tickCounter = 0;
             cooldowns.Clear();
             issued.Clear();
+            awaitedAttacks.Clear();
             notExecutableWarn.Reset();
             lastReactiveTickTime = 0;
             ActiveRuleTracker.Reset();
