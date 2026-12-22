@@ -71,6 +71,17 @@ namespace KingmakerTactics.Engine {
                     return CompareFloat(margin, condition.Operator, threshold);
                 }
 
+                case ConditionProperty.MobilityMinusCMD:
+                case ConditionProperty.IntimidateMinusDC: {
+                    if (!IsEnemyScope(condition.Subject)) {
+                        Log.Engine.Trace($"{condition.Property}: subject {condition.Subject} is not Enemy-scope, returning false");
+                        return false;
+                    }
+                    float margin = ComputeSkillMargin(condition.Property, unit);
+                    if (float.IsNaN(margin)) return false;
+                    return CompareFloat(margin, condition.Operator, threshold);
+                }
+
                 case ConditionProperty.IsTargetingSelf: {
                     if (!IsEnemyScope(condition.Subject)) {
                         Log.Engine.Trace($"IsTargetingSelf: subject {condition.Subject} is not Enemy-scope, returning false");
@@ -351,6 +362,16 @@ namespace KingmakerTactics.Engine {
                         System.Globalization.CultureInfo.InvariantCulture, out threshold))
                         return false;
                     float margin = ComputeHDMinusPartyLevel(unit);
+                    if (float.IsNaN(margin)) return false;
+                    return CompareFloat(margin, condition.Operator, threshold);
+                }
+
+                case ConditionProperty.MobilityMinusCMD:
+                case ConditionProperty.IntimidateMinusDC: {
+                    if (!float.TryParse(condition.Value, System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out threshold))
+                        return false;
+                    float margin = ComputeSkillMargin(condition.Property, unit);
                     if (float.IsNaN(margin)) return false;
                     return CompareFloat(margin, condition.Operator, threshold);
                 }

@@ -218,6 +218,8 @@
   "enum.property.HasDescriptorEffect": "Affected by",
   "enum.property.ImmuneToEnergy": "Immune to energy",
   "enum.property.EnemyHDMinusPartyLevel": "HD – PartyMax",
+  "enum.property.MobilityMinusCMD": "Mobility – CMD",
+  "enum.property.IntimidateMinusDC": "Intimidate – Demoralize DC",
 
   "enum.action.CastSpell": "Cast spell",
   "enum.action.CastAbility": "Use ability",
@@ -403,6 +405,8 @@
   "help.property.HasDescriptorEffect": "Suffers from any effect of this kind, no matter which poison, disease or bleed it is.",
   "help.property.ImmuneToEnergy": "Completely immune to this kind of damage. Resistance alone does not count.",
   "help.property.EnemyHDMinusPartyLevel": "The enemy's hit dice minus the highest level in your party. Above 0 means it outlevels you.",
+  "help.property.MobilityMinusCMD": "This character's Mobility minus the enemy's combat maneuver defense. Shows how well Acrobatics avoids this enemy's attacks of opportunity.|Example: >= -10 matches enemies you get past with a roll of 10 or more.",
+  "help.property.IntimidateMinusDC": "This character's Intimidate minus the DC to demoralize this enemy (10 + level + Wisdom bonus). The higher, the more likely Demoralize or Dazzling Display works.|Example: >= -10 matches enemies you demoralize with a roll of 10 or more.",
   "help.action.CastSpell": "Casts a spell from the spellbook, a wand, a scroll or a potion.",
   "help.action.CastAbility": "Uses an ability of the character, such as Smite Evil or Channel Energy.",
   "help.action.UseItem": "Uses an item with an ability. In combat, only items in the quick slots work.",

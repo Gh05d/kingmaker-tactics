@@ -149,6 +149,8 @@ namespace KingmakerTactics.UI {
                     || condition.Property == ConditionProperty.SpellDCMinusSave
                     || condition.Property == ConditionProperty.ABMinusAC
                     || condition.Property == ConditionProperty.EnemyHDMinusPartyLevel
+                    || condition.Property == ConditionProperty.MobilityMinusCMD
+                    || condition.Property == ConditionProperty.IntimidateMinusDC
                     || condition.Property == ConditionProperty.WithinRange
                     || condition.Property == ConditionProperty.AdjacentEnemyCount
                     || condition.Property == ConditionProperty.EngagedEnemyCount;
@@ -639,6 +641,8 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.SpellDCMinusSave,
                         ConditionProperty.ABMinusAC,
                         ConditionProperty.EnemyHDMinusPartyLevel,
+                        ConditionProperty.MobilityMinusCMD,
+                        ConditionProperty.IntimidateMinusDC,
                         ConditionProperty.HasClass,
                         ConditionProperty.WithinRange,
                         ConditionProperty.IsTargetingSelf,
@@ -661,6 +665,8 @@ namespace KingmakerTactics.UI {
                         ConditionProperty.SpellDCMinusSave,
                         ConditionProperty.ABMinusAC,
                         ConditionProperty.EnemyHDMinusPartyLevel,
+                        ConditionProperty.MobilityMinusCMD,
+                        ConditionProperty.IntimidateMinusDC,
                         ConditionProperty.HasClass,
                         ConditionProperty.WithinRange,
                         ConditionProperty.IsSummon,

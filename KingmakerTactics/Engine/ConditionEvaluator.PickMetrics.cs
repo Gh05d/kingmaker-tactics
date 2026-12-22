@@ -213,6 +213,40 @@ namespace KingmakerTactics.Engine {
             return margin;
         }
 
+        // Rule owner's skill minus the DC the game would roll against for this enemy (KM IL):
+        //  - MobilityMinusCMD: UnitCombatState.AttackOfOpportunity rolls SkillMobility against
+        //    RuleCalculateCMD(mover, enemy, None) when the mover uses Acrobatics.
+        //  - IntimidateMinusDC: Demoralize.RunAction rolls CheckIntimidate against
+        //    10 + CharacterLevel + Wisdom bonus.
+        // RuleSkillCheck adds the difficulty setting's SkillCheckDCBonus to both DCs. Never trigger
+        // RuleSkillCheck here: it rolls and consumes one-shot buffs (SkillSuccessIfBonus).
+        // RuleCalculateCMD rolls nothing and its handlers only add modifiers.
+        // Not modelled: SwordlordWeaponProwess (extra bonus inside Dazzling Display only).
+        static float ComputeSkillMargin(ConditionProperty property, UnitEntityData enemy) {
+            var owner = CurrentOwner;
+            if (owner == null || enemy == null) return float.NaN;
+            int skill, dc;
+            if (property == ConditionProperty.MobilityMinusCMD) {
+                skill = owner.Stats.SkillMobility.ModifiedValue;
+                dc = Rulebook.Trigger(new RuleCalculateCMD(owner, enemy, CombatManeuver.None)).Result;
+            } else {
+                skill = owner.Stats.CheckIntimidate.ModifiedValue;
+                dc = SkillMargin.DemoralizeDc(enemy.Descriptor.Progression.CharacterLevel, enemy.Stats.Wisdom.Bonus);
+            }
+            int difficulty = SkillCheckDifficultyBonus();
+            int margin = SkillMargin.Margin(skill, dc, difficulty);
+            Log.Engine.Trace($"{property}: {owner.CharacterName} {skill} vs {enemy.CharacterName} DC {dc}"
+                + (difficulty != 0 ? $" + difficulty {difficulty}" : "") + $" -> margin={margin}");
+            return margin;
+        }
+
+        static int SkillCheckDifficultyBonus() {
+            var difficulty = Game.Instance?.Player?.Difficulty;
+            if (difficulty == null) return 0;
+            return Kingmaker.Blueprints.Root.BlueprintRoot.Instance.DifficultyList
+                .GetAdjustmentPreset(difficulty.StatsAdjustmentsType)?.SkillCheckDCBonus ?? 0;
+        }
+
         static Func<UnitEntityData, float> PickMetric(ConditionSubject s, out bool biggest) {
             biggest = false;
             switch (s) {

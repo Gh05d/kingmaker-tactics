@@ -218,6 +218,8 @@
   "enum.property.HasDescriptorEffect": "Betroffen von",
   "enum.property.ImmuneToEnergy": "Immun gegen Energie",
   "enum.property.EnemyHDMinusPartyLevel": "TW – GruppenMax",
+  "enum.property.MobilityMinusCMD": "Beweglichkeit – KMV",
+  "enum.property.IntimidateMinusDC": "Einschüchtern – SG Demoralisieren",
 
   "enum.action.CastSpell": "Zauber wirken",
   "enum.action.CastAbility": "Fähigkeit nutzen",
@@ -403,6 +405,8 @@
   "help.property.HasDescriptorEffect": "Leidet unter irgendeinem Effekt dieser Art, egal welches Gift, welche Krankheit oder Blutung es ist.",
   "help.property.ImmuneToEnergy": "Völlig immun gegen diese Schadensart. Resistenz allein zählt nicht.",
   "help.property.EnemyHDMinusPartyLevel": "Trefferwürfel des Gegners minus die höchste Stufe in deiner Gruppe. Über 0 heißt, er ist euch an Stufe überlegen.",
+  "help.property.MobilityMinusCMD": "Beweglichkeit dieses Charakters minus die Kampfmanöververteidigung des Gegners. Zeigt, wie gut Akrobatik vor Gelegenheitsangriffen dieses Gegners schützt.|Beispiel: >= -10 trifft auf Gegner zu, an denen du ab einer gewürfelten 10 vorbeikommst.",
+  "help.property.IntimidateMinusDC": "Einschüchtern dieses Charakters minus den SG, um diesen Gegner zu demoralisieren (10 + Stufe + Weisheitsbonus). Je höher, desto eher wirkt Demoralisieren oder Bedrohliche Darbietung.|Beispiel: >= -10 trifft auf Gegner zu, die du ab einer gewürfelten 10 demoralisierst.",
   "help.action.CastSpell": "Wirkt einen Zauber aus dem Zauberbuch, einem Zauberstab, einer Schriftrolle oder einem Trank.",
   "help.action.CastAbility": "Nutzt eine Fähigkeit des Charakters, etwa Böses niederstrecken oder Energie fokussieren.",
   "help.action.UseItem": "Benutzt einen Gegenstand mit einer Fähigkeit. Im Kampf gehen nur Gegenstände in den Schnellplätzen.",

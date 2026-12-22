@@ -218,6 +218,8 @@
   "enum.property.HasDescriptorEffect": "Affecté par",
   "enum.property.ImmuneToEnergy": "Immunisé à l'énergie",
   "enum.property.EnemyHDMinusPartyLevel": "DV – GroupeMax",
+  "enum.property.MobilityMinusCMD": "Mobilité – DMD",
+  "enum.property.IntimidateMinusDC": "Intimidation – DD Démoralisation",
 
   "enum.action.CastSpell": "Lancer un sort",
   "enum.action.CastAbility": "Capacité",
@@ -403,6 +405,8 @@
   "help.property.HasDescriptorEffect": "Subit un effet de ce type, quel que soit le poison, la maladie ou le saignement.",
   "help.property.ImmuneToEnergy": "Totalement immunisé contre ce type de dégâts. Une simple résistance ne compte pas.",
   "help.property.EnemyHDMinusPartyLevel": "Dés de vie de l'ennemi moins le plus haut niveau du groupe. Au-dessus de 0, il vous dépasse en niveau.",
+  "help.property.MobilityMinusCMD": "Mobilité de ce personnage moins le degré de manœuvre défensive de l'ennemi. Indique si Acrobaties évite bien les attaques d'opportunité de cet ennemi.|Exemple : >= -10 retient les ennemis évités avec un jet de 10 ou plus.",
+  "help.property.IntimidateMinusDC": "Intimidation de ce personnage moins le DD pour démoraliser cet ennemi (10 + niveau + bonus de Sagesse). Plus c'est élevé, plus Démoralisation ou Démonstration a de chances d'agir.|Exemple : >= -10 retient les ennemis démoralisés avec un jet de 10 ou plus.",
   "help.action.CastSpell": "Lance un sort depuis le grimoire, une baguette, un parchemin ou une potion.",
   "help.action.CastAbility": "Utilise une capacité du personnage, comme Châtiment du mal ou Canalisation d'énergie.",
   "help.action.UseItem": "Utilise un objet doté d'une capacité. En combat, seuls les objets des emplacements rapides fonctionnent.",

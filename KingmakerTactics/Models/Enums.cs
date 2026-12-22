@@ -60,7 +60,9 @@ namespace KingmakerTactics.Models {
         NegativeLevels,           // Yes/No — UnitPartNegativeLevels.Count > 0 (temporary + permanent energy drain); for Restoration rules.
         HpFlat,                   // numeric — current hit points, flat (HPLeft = HitPoints.ModifiedValue − Damage; temp HP excluded, same expression as the engine's AbilityTargetHPCondition Power-Word gate)
         WieldsRangedWeapon,       // Yes/No — current weapon is ranged (GetFirstWeapon → Blueprint.IsRanged, i.e. AttackType Ranged/RangedTouch); for "focus the archers" rules
-        EngagedEnemyCount         // numeric — distinct living enemies in UnitCombatState.EngagedUnits ∪ EngagedBy (engine melee engagement: edge-to-edge reach + LOS, so large creatures count); see ConditionEvaluator.CountEngagedEnemies
+        EngagedEnemyCount,        // numeric — distinct living enemies in UnitCombatState.EngagedUnits ∪ EngagedBy (engine melee engagement: edge-to-edge reach + LOS, so large creatures count); see ConditionEvaluator.CountEngagedEnemies
+        MobilityMinusCMD,         // rule owner's Mobility − this enemy's CMD (Acrobatics vs. attacks of opportunity) — Enemy-scope only
+        IntimidateMinusDC         // rule owner's Intimidate − this enemy's Demoralize DC — Enemy-scope only
     }
 
     public enum ConditionOperator {
