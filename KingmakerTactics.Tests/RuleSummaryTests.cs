@@ -54,6 +54,14 @@ namespace KingmakerTactics.Tests {
                 Cond(ConditionSubject.Enemy, ConditionProperty.IsTargetingAlly, ConditionOperator.Equal, "true", "id"), Names));
         }
 
+        [Fact]
+        public void A_count_is_not_mistaken_for_an_ally_or_an_amount() {
+            Assert.Equal("Enemy count >= 3: Hit margin (AB – AC) >= -10", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.EnemyCount, ConditionProperty.ABMinusAC, ConditionOperator.GreaterOrEqual, "-10", "3"), Names));
+            Assert.Equal("Ally count >= 2: Resource rage > 0", RuleSummary.DescribeCondition(
+                Cond(ConditionSubject.AllyCount, ConditionProperty.Resource, ConditionOperator.LessThan, "rage", "2"), Names));
+        }
+
         static readonly Rect Area = new Rect(-500, -300, 1000, 600);
         static readonly Vector2 Size = new Vector2(400, 150);
 

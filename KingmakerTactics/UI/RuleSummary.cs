@@ -68,6 +68,10 @@ namespace KingmakerTactics.UI {
 
         static string DescribeProperty(Condition c, Names names) {
             string label = EnumLabels.For(c.Property);
+            // On these subjects Value2 is the count or the named ally, never a pin or an amount.
+            string extra = c.Subject == ConditionSubject.AllyCount || c.Subject == ConditionSubject.EnemyCount
+                || c.Subject == ConditionSubject.AllyByName ? "" : c.Value2 ?? "";
+            string pin = extra == "" ? "" : $" ({names.Unit(extra)})";
             string Eq(string value) => $"{label} {(c.Operator == ConditionOperator.NotEqual ? "!=" : "=")} {value}";
             switch (c.Property) {
                 case ConditionProperty.HasBuff:             return Eq(names.Blueprint(c.Value));
@@ -85,12 +89,12 @@ namespace KingmakerTactics.UI {
                 case ConditionProperty.SpellSlotsAboveLevel:
                     return $"{label} {c.Value}";
                 case ConditionProperty.Resource:
-                    return $"{label} {names.Blueprint(c.Value)} {(string.IsNullOrEmpty(c.Value2) ? "> 0" : $"{Op(c.Operator)} {c.Value2}")}";
+                    return $"{label} {names.Blueprint(c.Value)} {(extra == "" ? "> 0" : $"{Op(c.Operator)} {extra}")}";
                 case ConditionProperty.ABMinusAC:
-                    return $"{label} {Op(c.Operator)} {c.Value}{Pin(c, names)}";
+                    return $"{label} {Op(c.Operator)} {c.Value}{pin}";
                 case ConditionProperty.IsTargetingAlly:
                 case ConditionProperty.IsTargetedByAlly:
-                    return YesNo(label, c) + Pin(c, names);
+                    return YesNo(label, c) + pin;
                 case ConditionProperty.IsDead:
                 case ConditionProperty.IsInCombat:
                 case ConditionProperty.IsTargetingSelf:
@@ -145,8 +149,6 @@ namespace KingmakerTactics.UI {
 
         static string YesNo(string label, Condition c) =>
             string.Equals(c.Value, "false", StringComparison.OrdinalIgnoreCase) ? $"{label}: {"bool.no".i18n()}" : label;
-
-        static string Pin(Condition c, Names names) => string.IsNullOrEmpty(c.Value2) ? "" : $" ({names.Unit(c.Value2)})";
 
         // Falls back to the stored key when a hand-edited value has no label.
         static string Keyed(string type, string value) {
