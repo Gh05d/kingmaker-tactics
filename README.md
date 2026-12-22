@@ -25,7 +25,7 @@ You set the rules once, the mod handles the rest while you focus on positioning 
 - **Compound conditions** — AND within groups, OR between groups
 - **Rich condition subjects**: Self, Ally, AllyCount, Enemy, EnemyCount, EnemyBiggestThreat, EnemyLowestThreat, Combat
 - **Properties**: HP%, AC, Fortitude/Reflex/Will saves, buffs, debuffs (curses, poison, disease, ...), game conditions (Paralyzed, Stunned, ...), creature type, spell slots, combat rounds
-- **Action types**: Cast Spell, Cast Ability, Use Item, Toggle Activatable, Attack, Heal (auto-picks best available heal across spells/scrolls/potions/wands), Throw Splash Weapon, Move to Target, Switch Weapon Set, Do Nothing
+- **Action types**: Cast Spell, Cast Ability, Use Item, Toggle Activatable, Attack, Heal (auto-picks best available heal across spells/scrolls/potions/wands), Throw Splash Weapon, Move to Target, Move away from Target, Switch Weapon Set, Do Nothing
 - **Items follow Kingmaker's rules**: in combat a character can only use items from their own **quick slots** (belt). Potions, scrolls, wands and flasks lying in the shared inventory are used out of combat only — put what a companion should use mid-fight into their quick slots.
 - **Target selectors**: Self, Ally with lowest HP, Enemy with highest AC / biggest threat / specific creature type, or the specific entity that matched the condition
 - **Spell variants and conversions** — spontaneous cures, Channel Positive Energy – Damage Undead, etc., cast with full animations like from the action bar

@@ -127,6 +127,7 @@ namespace KingmakerTactics.UI {
                 case ActionType.SwitchWeaponSet:
                     return With(label, Strings.Format("weapon_set.label", a.WeaponSetIndex + 1));
                 case ActionType.MoveToTarget:
+                case ActionType.MoveAwayFromTarget:
                     return With(label, EnumLabels.For(a.MoveWithin));
                 default:
                     return label;

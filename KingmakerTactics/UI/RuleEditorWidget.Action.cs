@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using KingmakerTactics.Localization;
 using KingmakerTactics.Compatibility;
+using KingmakerTactics.Engine;
 using KingmakerTactics.Logging;
 using KingmakerTactics.Models;
 
@@ -33,6 +34,8 @@ namespace KingmakerTactics.UI {
                 (int)rule.Action.Type, idx => {
                     rule.Action.Type = (ActionType)idx;
                     rule.Action.AbilityId = "";
+                    var defaultBracket = TargetDefaults.MoveBracketForAction((ActionType)idx, rule.Action.MoveWithin);
+                    if (defaultBracket.HasValue) rule.Action.MoveWithin = defaultBracket.Value;
                     if ((ActionType)idx != ActionType.CastSpell
                         && (ActionType)idx != ActionType.CastAbility) {
                         rule.Action.Sources = SpellSourceMask.All;
@@ -133,15 +136,19 @@ namespace KingmakerTactics.UI {
                 return;
             }
 
-            // MoveToTarget: bracket dropdown ("stop within ..."), same display order as the
-            // range conditions (Far sits between Medium and Long by distance).
-            if (rule.Action.Type == ActionType.MoveToTarget) {
+            // MoveToTarget / MoveAwayFromTarget: "within" / "beyond" label + bracket dropdown,
+            // same display order as the range conditions (Far sits between Medium and Long).
+            if (ActionValidator.IsWalkAction(rule.Action.Type)) {
+                var (moveLbl, _) = UIHelpers.Create("MoveLabel", row.transform);
+                Widgets.InRow(moveLbl, 0f, 0.09f);
+                Widgets.SectionLabel(moveLbl, (rule.Action.Type == ActionType.MoveAwayFromTarget
+                    ? "action.move.beyond" : "action.move.within").i18n());
                 var brackets = MoveWithinBrackets;
                 var bracketLabels = new List<string>(brackets.Length);
                 foreach (var b in brackets) bracketLabels.Add(EnumLabels.For(b));
                 int selectedIdx = System.Array.IndexOf(brackets, rule.Action.MoveWithin);
                 if (selectedIdx < 0) selectedIdx = 0;
-                PopupSelector.CreateInRow(row, "MoveWithin", 0.31f, bracketLabels, selectedIdx, idx => {
+                PopupSelector.CreateInRow(row, "MoveWithin", 0.22f, bracketLabels, selectedIdx, idx => {
                     rule.Action.MoveWithin = brackets[idx];
                     PersistEdit();
                 });
@@ -207,7 +214,7 @@ namespace KingmakerTactics.UI {
                                 rule.Action.Type != ActionType.DoNothing &&
                                 rule.Action.Type != ActionType.ThrowSplash &&
                                 rule.Action.Type != ActionType.SwitchWeaponSet &&
-                                rule.Action.Type != ActionType.MoveToTarget;
+                                !ActionValidator.IsWalkAction(rule.Action.Type);
             if (spellPickerButton != null)
                 spellPickerButton.SetActive(showSelector);
         }
@@ -356,7 +363,7 @@ namespace KingmakerTactics.UI {
             if (actionType == ActionType.Heal || actionType == ActionType.ThrowSplash
                 || actionType == ActionType.ToggleActivatable
                 || actionType == ActionType.CastSpell || actionType == ActionType.CastAbility
-                || actionType == ActionType.SwitchWeaponSet || actionType == ActionType.MoveToTarget) {
+                || actionType == ActionType.SwitchWeaponSet || ActionValidator.IsWalkAction(actionType)) {
                 RebuildBody();
                 return;
             }
@@ -367,7 +374,7 @@ namespace KingmakerTactics.UI {
                              actionType != ActionType.DoNothing &&
                              actionType != ActionType.ThrowSplash &&
                              actionType != ActionType.SwitchWeaponSet &&
-                             actionType != ActionType.MoveToTarget;
+                             !ActionValidator.IsWalkAction(actionType);
             spellPickerButton.SetActive(showSpell);
 
             if (!showSpell) return;
@@ -418,7 +425,7 @@ namespace KingmakerTactics.UI {
         List<SpellDropdownProvider.SpellEntry> GetSpellEntriesCore(ActionType actionType) {
             if (actionType == ActionType.AttackTarget || actionType == ActionType.DoNothing
                 || actionType == ActionType.Heal || actionType == ActionType.ThrowSplash
-                || actionType == ActionType.SwitchWeaponSet || actionType == ActionType.MoveToTarget)
+                || actionType == ActionType.SwitchWeaponSet || ActionValidator.IsWalkAction(actionType))
                 return new List<SpellDropdownProvider.SpellEntry>();
 
             var unit = GetUnit(unitId);

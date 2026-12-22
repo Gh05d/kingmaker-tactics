@@ -55,6 +55,16 @@ namespace KingmakerTactics.Tests {
         }
 
         [Fact]
+        public void Ported_melee_count_and_flee_action_read_as_text() {
+            var rule = Rule(ActionType.MoveAwayFromTarget, TargetType.Self,
+                Group(Cond(ConditionSubject.Self, ConditionProperty.EngagedEnemyCount, ConditionOperator.GreaterOrEqual, "1")));
+            rule.Action.MoveWithin = RangeBracket.Short;
+            string text = RuleSummary.Describe(rule, Names, 2);
+            Assert.StartsWith("If Self: Enemies in melee (engaged) >= 1 then Move away from target: Short", text);
+            Assert.EndsWith(" on Self", text);
+        }
+
+        [Fact]
         public void A_count_is_not_mistaken_for_an_ally_or_an_amount() {
             Assert.Equal("Enemy count >= 3: Hit margin (AB – AC) >= -10", RuleSummary.DescribeCondition(
                 Cond(ConditionSubject.EnemyCount, ConditionProperty.ABMinusAC, ConditionOperator.GreaterOrEqual, "-10", "3"), Names));

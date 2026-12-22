@@ -43,6 +43,7 @@ namespace KingmakerTactics.Engine {
                 // UnitMoveTo lives in the Move slot. Not animated, but Run(Move) removes the
                 // paired Standard command, so it goes through the cross-slot check.
                 case ActionType.MoveToTarget:
+                case ActionType.MoveAwayFromTarget:
                     return UnitCommand.CommandType.Move;
 
                 // Sets ActivatableAbility.IsOn — issues no command, so it claims nothing and
@@ -121,12 +122,12 @@ namespace KingmakerTactics.Engine {
 
         /// <summary>
         /// Rule types whose command must pass HasCrossSlotConflict: every animated command,
-        /// plus the Move-slot commands MoveToTarget and (Kingmaker) SwitchWeaponSet — neither
+        /// plus the Move-slot commands: walks and (Kingmaker) SwitchWeaponSet — neither
         /// plays a cast/attack animation, but issuing either removes an own pending or running
         /// Standard command through the paired-slot rule.
         /// </summary>
         internal static bool NeedsCrossSlotCheck(ActionType type) {
-            return IssuesAnimatedCommand(type) || type == ActionType.MoveToTarget || type == ActionType.SwitchWeaponSet;
+            return IssuesAnimatedCommand(type) || ActionValidator.IsWalkAction(type) || type == ActionType.SwitchWeaponSet;
         }
 
         /// <summary>
@@ -156,7 +157,7 @@ namespace KingmakerTactics.Engine {
         /// action made it wait up to 3 s for nothing (Nexus, 1.31.0 follow-up).
         /// </summary>
         internal static bool UsesActionBudget(ActionType type) {
-            return type != ActionType.MoveToTarget;
+            return !ActionValidator.IsWalkAction(type);
         }
 
         /// <summary>
