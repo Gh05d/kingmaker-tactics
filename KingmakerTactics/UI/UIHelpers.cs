@@ -273,6 +273,14 @@ namespace KingmakerTactics.UI {
             this.textRect = textRect;
         }
 
+        // TMP_InputField.OnEnable exempts its text from mask culling (KM IL). On creation the text
+        // is not assigned yet, so it only bites when a card is hidden and shown again (name
+        // filter): texts scrolled out of the list then stayed visible on top of the tabs.
+        // Added after the field, so this runs after its OnEnable.
+        void OnEnable() {
+            if (textComponent != null) textComponent.ignoreRectMaskCulling = false;
+        }
+
         void Start() {
             if (textRect == null || textComponent == null) return;
 

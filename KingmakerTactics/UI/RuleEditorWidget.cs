@@ -228,7 +228,11 @@ namespace KingmakerTactics.UI {
             if (summaryOnly) {
                 float gaps = (hideHeader ? 0 : 1) * bodySpacing;
                 layoutElement.preferredHeight = headerH + Theme.CollapsedBodyHeight + gaps + pad;
-                if (bodyScrollRect != null) bodyScrollRect.enabled = false;
+                if (bodyScrollRect != null) {
+                    bodyScrollRect.enabled = false;
+                    // A body scrolled down while expanded would keep its offset and hide the summary.
+                    bodyScrollRect.content.anchoredPosition = Vector2.zero;
+                }
                 return;
             }
             int condCount = rule.ConditionGroups.Sum(g => g.Conditions.Count);
