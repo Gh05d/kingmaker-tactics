@@ -60,7 +60,7 @@ namespace KingmakerTactics.Tests {
                 Group(Cond(ConditionSubject.Self, ConditionProperty.EngagedEnemyCount, ConditionOperator.GreaterOrEqual, "1")));
             rule.Action.MoveWithin = RangeBracket.Short;
             string text = RuleSummary.Describe(rule, Names, 2);
-            Assert.StartsWith("If Self: Enemies in melee (engaged) >= 1 then Move away from target: Short", text);
+            Assert.StartsWith("If Self: Enemies in melee (engaged) >= 1 then Move away from target: until beyond Short", text);
             Assert.EndsWith(" on Self", text);
         }
 
