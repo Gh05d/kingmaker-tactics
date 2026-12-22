@@ -56,9 +56,9 @@ You set the rules once, the mod handles the rest while you focus on positioning 
 
 | Rule | IF | THEN |
 |---|---|---|
-| 1. Emergency self-heal | Self.HpPercent < 30 | Heal on Self (mode: Strongest) |
+| 1. Emergency self-heal | Self: HP% < 30 | Heal on Self (mode: Strongest) |
 | 2. Revive dead allies | AllyCount `>= 1` with IsDead | Cast Spell → Breath of Life on condition target |
-| 3. Mass heal | AllyCount `>= 3` with HpPercent < 60 | Cast Spell → Mass Cure Light Wounds on Self |
+| 3. Mass heal | AllyCount `>= 3` with HP% < 60 | Cast Spell → Mass Cure Light Wounds on Self |
 | 4. Keep Bless up | Self missing buff "Bless" | Cast Spell → Bless on Self |
 
 ### Default role packs
@@ -147,8 +147,8 @@ Subjects like **Enemy Lowest HP**, **Enemy Lowest AC** or **Enemy Nearest** tell
 So a group of:
 
 ```
-Enemy Lowest HP  →  WithinRange (<= Long)
-Enemy Lowest AC  →  WithinRange (<= Long)
+Enemy Lowest HP  →  Within range (<= Long)
+Enemy Lowest AC  →  Within range (<= Long)
 ```
 
 resolves to **the lowest-HP enemy that is within Long range**. The "Lowest AC" row just repeats the range check — it does *not* also require that enemy to be the lowest-AC one. There is no way to demand "lowest HP and lowest AC at the same time"; pick the one that matters and express the other as a plain property (e.g. *Enemy Lowest HP* with *AC < 25*). And if you only want to hit the weakest enemy in range, you don't even need a condition — just set the action's **target** directly to *Enemy Lowest HP*.
@@ -175,7 +175,7 @@ A **positive** margin means you hit easily — it's how many points of slack you
 
 ### Range brackets
 
-**WithinRange** uses brackets, not raw meters: Melee (≤2 m), Cone (≤5 m), Short (≤10 m), Medium (≤20 m), Far (≤30 m), Long (≤40 m). Use **`<= Short`** for "within 10 m or closer" — `= Short` means *only* the 5–10 m band and excludes anything nearer. Note: Far (20–30 m) overlaps Long (20–40 m) — Long kept its original band so rules created before Far existed behave unchanged.
+**Within range** uses brackets, not raw meters: Melee (≤2 m), Cone (≤5 m), Short (≤10 m), Medium (≤20 m), Far (≤30 m), Long (≤40 m). Use **`<= Short`** for "within 10 m or closer" — `= Short` means *only* the 5–10 m band and excludes anything nearer. Note: Far (20–30 m) overlaps Long (20–40 m) — Long kept its original band so rules created before Far existed behave unchanged.
 
 ## Inspiration
 

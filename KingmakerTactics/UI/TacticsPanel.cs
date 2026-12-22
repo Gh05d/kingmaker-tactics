@@ -139,6 +139,7 @@ namespace KingmakerTactics.UI {
             isVisible = !isVisible;
             panelRoot.SetActive(isVisible);
             if (isVisible) {
+                RuleEditorWidget.CollapseAllRules();
                 RebuildTabs();
                 RefreshRuleList();
             }
@@ -335,7 +336,7 @@ namespace KingmakerTactics.UI {
             toggleSlot = slot;
 
             Widgets.ActionButton(row.transform, "AddRuleBtn", "button.new_rule".i18n(), 17f, AddNewRule, 200f);
-            Widgets.ActionButton(row.transform, "FromPresetBtn", "button.from_preset".i18n() + " \u25be", 16f,
+            Widgets.ActionButton(row.transform, "FromPresetBtn", "button.from_preset".i18n(), 16f,
                 AddFromPreset, 200f);
         }
 
@@ -659,7 +660,8 @@ namespace KingmakerTactics.UI {
             row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(4, 4, 2, 2);
 
             var (labelObj, _l) = UIHelpers.Create("PackRowLabel", row.transform);
-            Widgets.InRow(labelObj, 60f, 0f);
+            // Fixed: with many packs the chips shrink (they end in an ellipsis anyway), not the label.
+            Widgets.InRow(labelObj, 68f, 0f).minWidth = 68f;
             Widgets.SectionLabel(labelObj, "pack.row_label".i18n(), 14f);
 
             foreach (var packId in Engine.PackRegistry.AppliedPackIds(rules)) {
@@ -669,7 +671,9 @@ namespace KingmakerTactics.UI {
                 AddPackChip(row.transform, pack, () => ShowPackChipMenu(captured));
             }
 
-            Widgets.InlineLink(row.transform, "ApplyPackBtn", "pack.button.apply".i18n().TrimStart('+', ' '), ShowPackPicker, Icon.Add);
+            string applyPack = "pack.button.apply".i18n().TrimStart('+', ' ');
+            var applyLink = Widgets.InlineLink(row.transform, "ApplyPackBtn", applyPack, ShowPackPicker, Icon.Add);
+            TooltipTrigger.Attach(applyLink, applyPack, "help.button.apply_pack");
 
             // SaveListAsPack always claims the WHOLE list (see its own comment) — while a
             // filter is active that would silently promote/stamp rules the user can't even
@@ -678,6 +682,7 @@ namespace KingmakerTactics.UI {
             // sync on every keystroke, not just on a full RefreshRuleList (review finding A).
             var saveLink = Widgets.InlineLink(row.transform, "SaveListAsPackBtn", "pack.button.save_list".i18n(),
                 SaveListAsPack);
+            TooltipTrigger.Attach(saveLink, "pack.button.save_list".i18n(), "help.button.save_list");
             saveListAsPackButton = saveLink.GetComponent<Button>();
             saveListAsPackGroup = saveLink.AddComponent<CanvasGroup>();
             UpdateSaveListAsPackButton();
@@ -689,7 +694,22 @@ namespace KingmakerTactics.UI {
                 Widgets.InRow(statusObj, 240f, 1f);
                 Widgets.InkLabel(statusObj, lastPackStatus, 12f, TextAlignmentOptions.MidlineLeft,
                     lastPackStatusColor, italic: true);
+            } else {
+                var (spacer, _sp) = UIHelpers.Create("Spacer", row.transform);
+                Widgets.InRow(spacer, 0f, 1f);
             }
+
+            foreach (var link in new[] {
+                Widgets.InlineLink(row.transform, "CollapseAllBtn", "button.collapse_all".i18n(), () => SetAllCollapsed(true)),
+                Widgets.InlineLink(row.transform, "ExpandAllBtn", "button.expand_all".i18n(), () => SetAllCollapsed(false)) }) {
+                var le = link.GetComponent<LayoutElement>();
+                if (le != null) le.minWidth = le.preferredWidth;
+            }
+        }
+
+        void SetAllCollapsed(bool collapsed) {
+            foreach (var card in ruleListContent.GetComponentsInChildren<RuleEditorWidget>())
+                card.SetCollapsed(collapsed);
         }
 
         // Pack chip: ink pill with the pack's colour dot. One click opens a menu with both
@@ -700,7 +720,7 @@ namespace KingmakerTactics.UI {
             var (chip, _) = UIHelpers.Create($"PackChip_{pack.Id}", parent);
             Widgets.InRow(chip, Theme.PackChipWidth, 0f);
             Widgets.ApplyBand(chip, BandStyle.Mauve, Theme.PackBandTint(pack.ColorIndex));
-            var label = Widgets.BandLabel(chip, pack.Name + "  \u25be", 13f, TextAlignmentOptions.Midline);
+            var label = Widgets.BandLabel(chip, pack.Name, 13f, TextAlignmentOptions.Midline);
             label.margin = new Vector4(Theme.BandPaddingX * 0.6f, 0, Theme.BandPaddingX * 0.6f, 0);
 
             var btn = chip.AddComponent<Button>();
@@ -1008,7 +1028,7 @@ namespace KingmakerTactics.UI {
                 ? config.GlobalRules
                 : GetOrCreateCharacterRules(selectedUnitId);
 
-            rules.Add(new TacticsRule {
+            var newRule = new TacticsRule {
                 Name = "default.new_rule_name".i18n(),
                 Enabled = true,
                 ConditionGroups = new List<ConditionGroup> {
@@ -1016,7 +1036,9 @@ namespace KingmakerTactics.UI {
                         Conditions = new List<Condition> { new Condition() }
                     }
                 }
-            });
+            };
+            rules.Add(newRule);
+            RuleEditorWidget.MarkExpanded(newRule);
             ConfigManager.Save();
             RefreshRuleList();
             StartCoroutine(ScrollRuleListToBottom());

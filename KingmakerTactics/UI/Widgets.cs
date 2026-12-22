@@ -6,8 +6,10 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace KingmakerTactics.UI {
+    // Mauve = the default band. The name comes from Wrath Tactics (kept for cherry-picks); in
+    // Kingmaker the sprite is leather brown.
     public enum BandStyle { Mauve, Blue }
-    public enum Icon { Add, Delete, X, ArrowUp, ArrowDown, Chevron, Check }
+    public enum Icon { Add, Delete, X, ArrowUp, ArrowDown, Chevron, ChevronRight, Check }
     public enum Status { Ok, Warn, Error, Muted }
 
     /// <summary>
@@ -24,6 +26,7 @@ namespace KingmakerTactics.UI {
         /// <summary>Sliced brush-band image on obj. Returns the Image (never null).</summary>
         public static Image ApplyBand(GameObject obj, BandStyle style, Color? tint = null) {
             var sprite = style == BandStyle.Blue ? ThemeProvider.BandBlue : ThemeProvider.BandMauve;
+            if (tint.HasValue && ThemeProvider.BandNeutral != null) sprite = ThemeProvider.BandNeutral;
             var img = obj.GetComponent<Image>() ?? obj.AddComponent<Image>();
             img.raycastTarget = true;
             if (sprite != null) {
@@ -230,7 +233,8 @@ namespace KingmakerTactics.UI {
                 case Icon.X: hover = ThemeProvider.IconXHover; return ThemeProvider.IconX;
                 case Icon.ArrowUp: hover = ThemeProvider.IconArrowHover; rotateUp = true; return ThemeProvider.IconArrow;
                 case Icon.ArrowDown: hover = ThemeProvider.IconArrowHover; rotateDown = true; return ThemeProvider.IconArrow;
-                case Icon.Chevron: return ThemeProvider.IconCheck;
+                case Icon.Chevron:
+                case Icon.ChevronRight: return ThemeProvider.IconCheck;
                 case Icon.Check: return ThemeProvider.IconCheckHover;
                 default: return null;
             }
@@ -243,6 +247,7 @@ namespace KingmakerTactics.UI {
                 case Icon.ArrowUp: return "▲";
                 case Icon.ArrowDown: return "▼";
                 case Icon.Chevron: return "▾";
+                case Icon.ChevronRight: return "▸";
                 case Icon.Check: return "✓";
                 default: return "?";
             }
@@ -291,6 +296,7 @@ namespace KingmakerTactics.UI {
                 img.preserveAspect = true;
                 img.raycastTarget = true;
                 img.color = tint ?? Color.white;
+                if (icon == Icon.ChevronRight) rect.localRotation = Quaternion.Euler(0, 0, 90f);   // sprite points down
                 if (up) rect.localRotation = Quaternion.Euler(0, 0, ArrowUpRotation);
                 if (down) rect.localRotation = Quaternion.Euler(0, 0, -ArrowUpRotation);
             } else {

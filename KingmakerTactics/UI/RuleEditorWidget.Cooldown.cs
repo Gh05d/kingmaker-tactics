@@ -13,6 +13,7 @@ namespace KingmakerTactics.UI {
 
             var cdInput = UIHelpers.CreateTMPInputFieldInRow(row, "CdInput", 90f, 0f,
                 rule.CooldownRounds.ToString(), 16f, TMP_InputField.ContentType.IntegerNumber);
+            TooltipTrigger.Attach(cdInput.gameObject, "cooldown.label".i18n().TrimEnd(':', ' '), "help.field.cooldown");
             cdInput.onEndEdit.AddListener(v => {
                 if (int.TryParse(v, out int rounds))
                     rule.CooldownRounds = Mathf.Max(0, rounds);

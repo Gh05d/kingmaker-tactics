@@ -43,7 +43,7 @@ namespace KingmakerTactics.UI {
         public static readonly Color DimBackdrop = new Color(0f, 0f, 0f, 0.60f);
 
         // ---- flat fallbacks when a sprite failed to load ----
-        public static readonly Color BandFallbackMauve = Rgb(0x6E, 0x4A, 0x6E);
+        public static readonly Color BandFallbackMauve = Rgb(0x68, 0x4C, 0x3A);
         public static readonly Color BandFallbackBlue  = Rgb(0x4A, 0x55, 0x74);
         public static readonly Color PaperFallback     = Rgb(0xE5, 0xDC, 0xC8, 0.98f);
         public static readonly Color TitleFallback     = Rgb(0x33, 0x26, 0x1A);
@@ -54,7 +54,7 @@ namespace KingmakerTactics.UI {
         public static readonly Color DisabledTint = new Color(0.6f, 0.6f, 0.6f, 0.6f);
 
         /// <summary>
-        /// Image.color multiplies the band sprite, so the dark PackPalette entries would
+        /// Applied to the grey band_neutral sprite. Image.color multiplies the band sprite, so the dark PackPalette entries would
         /// black it out. Normalise the palette colour to a max channel of 1 — the hue
         /// survives, the brightness stays the band's own.
         /// </summary>
@@ -101,6 +101,11 @@ namespace KingmakerTactics.UI {
         public static float HintHeightShort     => 40f * S;
         public static float StatusHeight        => 24f * S;
         public static float SectionLabelHeight  => 20f * S;
+        public static float TooltipWidth        => 400f * S;
+        public static float TooltipPaddingX     => 26f * S;
+        public static float TooltipPaddingY     => 20f * S;
+        /// <summary>Keeps the sheet clear of the cursor arrow.</summary>
+        public static float TooltipCursorGap    => 20f * S;
         public static float PackChipWidth       => 150f * S;
         public static float ScrollbarWidth      => 12f * S;
         /// <summary>"or" label between the OR-divider lines — wide enough for "ODER" / "ИЛИ" at scale 2.</summary>

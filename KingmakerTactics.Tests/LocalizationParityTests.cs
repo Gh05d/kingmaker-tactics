@@ -51,6 +51,28 @@ namespace KingmakerTactics.Tests {
             }
         }
 
+        // NexusSerif, the game's UI font, has none of these: they render as nothing, so
+        // "Short (≤ 10 m)" read "Short ( 10 m)" (Deck, TMP_FontAsset.HasCharacter, 2026-12-22).
+        [Fact]
+        public void No_locale_uses_characters_the_game_font_lacks() {
+            foreach (var locale in Locales) {
+                using (var stream = typeof(EnumLabels).Assembly.GetManifestResourceStream($"KingmakerTactics.Localization.{locale}.json"))
+                using (var reader = new StreamReader(stream))
+                    Assert.Equal(-1, reader.ReadToEnd().IndexOfAny("≤≥≠−▾↥↳★".ToCharArray()));
+            }
+        }
+
+        [Fact]
+        public void Every_dropdown_entry_has_a_help_text() {
+            var keys = Keys("en_GB");
+            var expected = ((ConditionSubject[])Enum.GetValues(typeof(ConditionSubject))).Select(HelpKeys.For)
+                .Concat(((ConditionProperty[])Enum.GetValues(typeof(ConditionProperty))).Select(HelpKeys.For))
+                .Concat(((ActionType[])Enum.GetValues(typeof(ActionType))).Select(HelpKeys.For))
+                .Concat(((TargetType[])Enum.GetValues(typeof(TargetType))).Select(HelpKeys.For));
+            var missing = expected.Where(k => !keys.Contains(k)).Distinct().ToList();
+            Assert.True(missing.Count == 0, $"missing: {string.Join(", ", missing)}");
+        }
+
         [Fact]
         public void All_locales_carry_the_same_keys_as_en_GB() {
             var en = Keys("en_GB");

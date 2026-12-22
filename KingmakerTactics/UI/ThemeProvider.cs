@@ -22,6 +22,8 @@ namespace KingmakerTactics.UI {
         public static Sprite HudButtonHover { get; private set; }
         public static Sprite BandMauve { get; private set; }
         public static Sprite BandBlue { get; private set; }
+        /// <summary>Grey band for pack colours; tinting the leather band would mix both hues.</summary>
+        public static Sprite BandNeutral { get; private set; }
         public static Sprite PopupPaper { get; private set; }
         public static Sprite HintAnnotation { get; private set; }
         public static Sprite IconAdd { get; private set; }
@@ -60,6 +62,7 @@ namespace KingmakerTactics.UI {
             // Ink-on-parchment set (spec 2026-09-26). Borders from tools/extract_sprites.py.
             BandMauve       = Load("band_mauve.png",       new Vector4(112,   0, 112,  0));
             BandBlue        = Load("band_blue.png",        new Vector4(112,   0, 112,  0));
+            BandNeutral     = Load("band_neutral.png",     new Vector4(112,   0, 112,  0));
             PopupPaper      = Load("popup_paper.png",      new Vector4(139, 101, 145, 89));
             HintAnnotation  = Load("hint_annotation.png",  new Vector4( 72,  58,  72, 67));
             IconAdd         = Load("icon_add.png",         Vector4.zero);
@@ -82,7 +85,7 @@ namespace KingmakerTactics.UI {
                 TabHeaderActive, TabHeaderInactive,
                 ScrollbarTrack, ScrollbarHandle,
                 HudButton, HudButtonHover,
-                BandMauve, BandBlue, PopupPaper, HintAnnotation,
+                BandMauve, BandBlue, BandNeutral, PopupPaper, HintAnnotation,
                 IconAdd, IconDelete, IconX, IconXHover, IconCheck, IconCheckHover,
                 IconArrow, IconArrowHover, ToggleOn, ToggleOff,
                 DividerFlourish, DividerLine, InputFrame };

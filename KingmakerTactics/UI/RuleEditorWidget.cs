@@ -20,6 +20,23 @@ namespace KingmakerTactics.UI {
         Action onChanged;
         string unitId;
         bool editsPreset;   // PresetPanel's inline editor: PersistEdit saves the preset file
+        // Rules shown with their full editor. Session state only: every card starts collapsed when
+        // the panel opens (TacticsPanel clears the set), new and copied rules start expanded.
+        static readonly HashSet<TacticsRule> expandedRules = new HashSet<TacticsRule>();
+        public static void MarkExpanded(TacticsRule r) => expandedRules.Add(r);
+        public static void CollapseAllRules() => expandedRules.Clear();
+
+        bool IsLinked => !string.IsNullOrEmpty(rule.PresetId) && Engine.PresetRegistry.Get(rule.PresetId) != null;
+        // The preset editor has no header to click, so it is always open.
+        bool IsCollapsed => !hideHeader && !expandedRules.Contains(rule);
+
+        public void SetCollapsed(bool collapsed) {
+            if (hideHeader || IsLinked || collapsed == IsCollapsed) return;
+            if (collapsed) expandedRules.Remove(rule);
+            else expandedRules.Add(rule);
+            RebuildBody();
+        }
+
         bool hideHeader;  // when true, skip the list-entry header (used by the preset editor)
 
         GameObject enabledDot;
@@ -111,8 +128,13 @@ namespace KingmakerTactics.UI {
                 CreateHeader(bodyContainer.transform, linkedPreset);
 
             if (linkedPreset != null) {
-                RenderLinkedSummary(bodyContainer.transform, linkedPreset);
-                UpdateHeight(linkedPreset);
+                RenderSummary(bodyContainer.transform, linkedPreset, isLinked: true);
+                UpdateHeight(summaryOnly: true);
+                return;
+            }
+            if (IsCollapsed) {
+                RenderSummary(bodyContainer.transform, rule, isLinked: false);
+                UpdateHeight(summaryOnly: true);
                 return;
             }
 
@@ -158,12 +180,15 @@ namespace KingmakerTactics.UI {
                     PersistEdit();
                     RebuildBody();
                 }, Icon.Add);
-                if (gi == rule.ConditionGroups.Count - 1)
-                    Widgets.InlineLink(addRow.transform, "AddOr", "button.add_or_group".i18n().TrimStart('+', ' '), () => {
+                if (gi == rule.ConditionGroups.Count - 1) {
+                    string addOr = "button.add_or_group".i18n().TrimStart('+', ' ');
+                    var orLink = Widgets.InlineLink(addRow.transform, "AddOr", addOr, () => {
                         rule.ConditionGroups.Add(new ConditionGroup { Conditions = { new Condition() } });
                         PersistEdit();
                         RebuildBody();
                     }, Icon.Add);
+                    TooltipTrigger.Attach(orLink, addOr, "help.field.or_group");
+                }
             }
 
             // If no groups exist, show a link to add the first condition (creates the first group)
@@ -193,14 +218,14 @@ namespace KingmakerTactics.UI {
             SetupCooldownRow(bodyContainer.transform);
 
             // Update card height based on content
-            UpdateHeight(null);
+            UpdateHeight(summaryOnly: false);
         }
 
-        void UpdateHeight(TacticsRule linkedPreset) {
+        void UpdateHeight(bool summaryOnly) {
             if (layoutElement == null) return;
             float headerH = hideHeader ? 0f : Theme.HeaderHeight;
             float pad = Theme.CardPadding * 2f + 4f;   // BodyScroll insets + VLG padding
-            if (linkedPreset != null) {
+            if (summaryOnly) {
                 float gaps = (hideHeader ? 0 : 1) * bodySpacing;
                 layoutElement.preferredHeight = headerH + Theme.CollapsedBodyHeight + gaps + pad;
                 if (bodyScrollRect != null) bodyScrollRect.enabled = false;
@@ -261,6 +286,7 @@ namespace KingmakerTactics.UI {
             copy.PresetId = null;  // standalone copy; never inherit the link
             copy.PackId = null;    // standalone copy; never inherit pack ownership either
             ruleList.Insert(index + 1, copy);
+            MarkExpanded(copy);
             PersistEdit();
             onChanged?.Invoke();
         }

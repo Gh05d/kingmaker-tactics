@@ -22,7 +22,7 @@ namespace KingmakerTactics.UI {
                     rule.Target.Type = (TargetType)idx;
                     PersistEdit();
                     RebuildBody();
-                });
+                }).WithHelp(i => HelpKeys.For((TargetType)i).i18n());
 
             // Filter input — only show for target types that need it
             bool needsFilter = rule.Target.Type == TargetType.AllyWithCondition

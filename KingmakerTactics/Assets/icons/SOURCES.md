@@ -3,6 +3,11 @@
 Sprites extracted from Wrath of the Righteous 1.4 via UnityPy
 (`Wrath_Data/sharedassets0.assets`).
 
+**Kingmaker colours (2026-12-22):** the purple sprites are recoloured to leather brown and gold with
+`tools/recolor_sprites.py <wrath-tactics>/WrathTactics/Assets/icons KingmakerTactics/Assets/icons`.
+The unchanged originals live in wrath-tactics; always recolour from there, never from this folder.
+`band_neutral.png` (grey) is made by the same script and carries the pack colours.
+
 | File | Source asset | Substitution / notes |
 |---|---|---|
 | panel_background.png | `UI_BookEvent_Book_3796_1972` Sprite (4096×2048 native, downscaled to 2048×1024 in the bundled PNG to keep the mod ZIP small) | Used by the in-game Book Event illustration system — an open-book illustration, not a stretchable parchment. Rendered with `Image.Type.Simple` inside an `AspectRatioFitter` (mode=FitInParent, ratio=2.0). Earlier candidates (`UI_BackgroundModalWindow`, `UI_BackgroundTutorialPaper`, `UI_BackgroundPaper_Console_3756_2000`) all looked flat-tan because they're meant to be 9-sliced or panel-tiled, not standalone book illustrations. |

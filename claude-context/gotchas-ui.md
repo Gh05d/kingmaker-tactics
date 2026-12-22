@@ -27,7 +27,7 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 - **Popups are `Widgets.PaperPopup`** — dim + paper + inset content; callers attach outside-click to `OverlayButton` and their own Escape handler (`EscapeCloser` for transient pickers). The controller MonoBehaviour sits on `Popup`, so `transform.parent` is the overlay.
 - **`Widgets.HintCard` keeps a fixed `preferredHeight`** (`Theme.HintHeight` / `HintHeightShort`): a longer string clips silently — keep replacements no longer, or raise the height.
 - **Fixed pixel heights on text rows must multiply `UIHelpers.FontScale`** — take them from `Theme` (`RowHeight`, `HeaderHeight`, …), which already do; `LayoutElement.preferredHeight` does NOT auto-scale on its own.
-- **UI display labels for compound enum names**: `ConditionRowWidget.PropertyLabel` maps identifiers like `SpellDCMinusSave` → `"DC − Save"`. New compound `ConditionProperty` needs a `PropertyLabel` case. Use Unicode minus `−` (U+2212), not ASCII `-`.
+- **UI display labels for compound enum names**: `ConditionRowWidget.PropertyLabel` maps identifiers like `SpellDCMinusSave` → `"DC − Save"`. New compound `ConditionProperty` needs a `PropertyLabel` case. Use an en dash `–`; the game font has no U+2212.
 - Equality conditions use inline `=`/`!=` operator dropdowns. Extend the operator pattern to new properties (HasBuff, HasCondition, CreatureType, Alignment) rather than adding a perpendicular Negate/NOT button.
 
 ## Pickers
@@ -50,3 +50,11 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 - **`CameraInputBlock` stops edge scroll and wheel zoom while `TacticsPanel.IsOpen`** — `CameraRig` never checks whether the cursor is over UI.
 - **Never set `tmp.outlineWidth` / `outlineColor`** — each setter clones the font material and `TextMeshProUGUI.OnDestroy` does not free it (35 leaked materials per list rebuild). Use `Widgets.ApplyBandOutline`, which shares one material per font.
 - **Testing a click with movement:** move sideways and stay inside the control; in the Deck's desktop mode the window is 800x1280 and buttons are only 13 px tall.
+
+## Collapsed cards, tooltips, colours (Kingmaker, 2026-12-22)
+
+- **Cards start collapsed** and build only header + summary line; the editor is built on unfolding. 28 rules: 0.85 s per list rebuild on the Deck instead of 2.4–3.7 s. State = `RuleEditorWidget.expandedRules`, by reference, session only, cleared in `TacticsPanel.ToggleCore`. Code that creates a rule for the player calls `MarkExpanded`.
+- **Summary text = `RuleSummary`** (pure, tested) for collapsed AND preset-linked cards. A new property/action with a special value format needs a case there.
+- **Every dropdown enum value needs a help text** (`HelpKeys` → `help.*` in all 5 locales, format `text|example`); `LocalizationParityTests` fails otherwise. Attach with `TooltipTrigger.Attach` or `PopupSelector.WithHelp` / `WithFieldHelp`. The sheet is never a raycast target.
+- **NexusSerif (game font) has no ≤ ≥ ≠ − ▾ ↥ ↳ ★**: they render as nothing. Use `<=`, `>=`, `!=`, en dash; a test guards the locale files.
+- **Tinted bands use `band_neutral`**, not the leather band: `Image.color` multiplies, so a coloured sprite would mix hues. `BandStyle.Mauve` is only a name kept for cherry-picks from Wrath.

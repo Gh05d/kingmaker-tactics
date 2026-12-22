@@ -5,6 +5,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using KingmakerTactics.Localization;
 using KingmakerTactics.Logging;
 
 namespace KingmakerTactics.UI {
@@ -352,6 +353,7 @@ namespace KingmakerTactics.UI {
         Action<int> onSelected;
         TextMeshProUGUI buttonLabel;
         GameObject popupOverlay;
+        Func<int, string> optionHelp;
 
         public int SelectedIndex => selectedIndex;
         public string SelectedOption => selectedIndex >= 0 && selectedIndex < options.Count
@@ -396,6 +398,22 @@ namespace KingmakerTactics.UI {
             return selector;
         }
 
+        /// <summary>
+        /// Tooltips: on the closed field for the current selection, in the open list per row.
+        /// help returns the localized text for an option index (null = none).
+        /// </summary>
+        public PopupSelector WithHelp(Func<int, string> help) {
+            optionHelp = help;
+            TooltipTrigger.Attach(gameObject, () => SelectedOption, () => optionHelp(selectedIndex));
+            return this;
+        }
+
+        /// <summary>One text for the whole field, for lists whose entries explain themselves.</summary>
+        public PopupSelector WithFieldHelp(string helpKey) {
+            TooltipTrigger.Attach(gameObject, () => SelectedOption, () => helpKey.i18n());
+            return this;
+        }
+
         public void SetOptions(List<string> newOptions, int newIndex, List<Sprite> newIcons = null) {
             options = newOptions ?? new List<string>();
             icons = newIcons;
@@ -422,7 +440,7 @@ namespace KingmakerTactics.UI {
             if (options.Count == 0) return;
             popupOverlay = CreatePickerOverlay(options, icons, selectedIndex, idx => {
                 SelectOption(idx);
-            });
+            }, optionHelp);
             // Wire the overlay background click to ClosePopup so popupOverlay is nulled properly
             popupOverlay.GetComponent<Button>().onClick.AddListener(ClosePopup);
         }
@@ -454,7 +472,7 @@ namespace KingmakerTactics.UI {
         /// the caller is responsible for closing/destroying the overlay.
         /// </summary>
         static GameObject CreatePickerOverlay(List<string> options, List<Sprite> icons,
-            int selectedIndex, Action<int> onOptionClicked) {
+            int selectedIndex, Action<int> onOptionClicked, Func<int, string> help = null) {
 
             float itemHeight = Theme.PopupRowHeight;
             float maxPopupHeight = Theme.PopupListMaxHeight;
@@ -553,8 +571,12 @@ namespace KingmakerTactics.UI {
                     iconImg.raycastTarget = false;
                     label.margin = new Vector4(38, 0, 4, 0);
                 } else {
-                    label.margin = new Vector4(4, 0, 4, 0);
+                    // The selected row is a band: keep the text out of its brush-stroke fade.
+                    label.margin = new Vector4(selected ? Theme.BandPaddingX * 0.7f : 4f, 0, 4, 0);
                 }
+
+                if (help != null)
+                    TooltipTrigger.Attach(itemObj, () => options[capturedIndex], () => help(capturedIndex), parts.Popup.Rect());
 
                 var itemBtn = itemObj.AddComponent<Button>();
                 itemBtn.targetGraphic = itemObj.GetComponent<Image>();

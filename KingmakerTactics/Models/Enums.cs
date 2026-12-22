@@ -229,9 +229,9 @@ namespace KingmakerTactics.Models {
             float hi = MaxMeters(b);
             switch (op) {
                 case ConditionOperator.Equal:          return $"{M(lo)}–{M(hi)} m";
-                case ConditionOperator.NotEqual:       return $"≠ {M(lo)}–{M(hi)} m";
-                case ConditionOperator.LessOrEqual:    return $"≤ {M(hi)} m";
-                case ConditionOperator.LessThan:       return $"≤ {M(lo)} m";
+                case ConditionOperator.NotEqual:       return $"!= {M(lo)}–{M(hi)} m";
+                case ConditionOperator.LessOrEqual:    return $"<= {M(hi)} m";
+                case ConditionOperator.LessThan:       return $"<= {M(lo)} m";
                 case ConditionOperator.GreaterOrEqual: return $"> {M(lo)} m";
                 case ConditionOperator.GreaterThan:    return $"> {M(hi)} m";
                 default:                               return null;
