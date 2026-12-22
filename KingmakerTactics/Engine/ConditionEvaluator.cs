@@ -33,9 +33,9 @@ namespace KingmakerTactics.Engine {
         // reads null and falls through to float.NaN → condition returns false.
         static ActionDef CurrentAction;
         static UnitEntityData CurrentOwner;
-        // Per-(attacker, enemy) attack-bonus cache for a single Evaluate call. AB is
+        // Per-(attacker, enemy) attack-bonus cache for one evaluation tick (see CachedAB). AB is
         // computed with RuleCalculateAttackBonus against the enemy (shoot-into-melee,
-        // flanking, concealment), so it is enemy-dependent. Cleared in finally.
+        // flanking, concealment), so it is enemy-dependent.
         static readonly Dictionary<(UnitEntityData, UnitEntityData), int> CurrentABCache =
             new Dictionary<(UnitEntityData, UnitEntityData), int>();
         // Cached party-max-effective-level (CharacterLevel; no mythic in Kingmaker) for the
@@ -66,7 +66,6 @@ namespace KingmakerTactics.Engine {
             } finally {
                 CurrentAction = null;
                 CurrentOwner = null;
-                CurrentABCache.Clear();
                 CurrentPartyMaxLevel = -1;
             }
         }

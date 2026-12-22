@@ -62,6 +62,9 @@ namespace KingmakerTactics.Engine {
         /// </summary>
         static readonly HashSet<UnitCommand> awaitedAttacks = new HashSet<UnitCommand>();
 
+        /// <summary>Unit id → game time of the last auto-attack a rule cancelled (ActionSlots.MayCancelAttack).</summary>
+        static readonly Dictionary<string, float> attackCancelled = new Dictionary<string, float>();
+
         /// <summary>Called for every ended command. No ReactiveTickMinSpacing here: each
         /// awaited attack has acted and ends once, so this cannot loop, and a suppressed
         /// request would cost the waiting rule a whole round.</summary>
@@ -86,6 +89,7 @@ namespace KingmakerTactics.Engine {
             if (!inCombat && wasInCombat) {
                 wasInCombat = false;
                 awaitedAttacks.Clear();
+                attackCancelled.Clear();
                 PlayerCommandGuard.Reset();
                 ActiveRuleTracker.Reset();
                 notExecutableWarn.Reset();
@@ -391,6 +395,12 @@ namespace KingmakerTactics.Engine {
                 // it. The AI waits while our command is unfinished (AiBrainController.CanInterrupt)
                 // and attacks again afterwards. Same engine call as TickBrain's own cleanup.
                 if (foreignAttack != null) {
+                    float? lastCancel = attackCancelled.TryGetValue(unit.UniqueId, out var at) ? at : (float?)null;
+                    if (!ActionSlots.MayCancelAttack(gameTimeSec, lastCancel)) {
+                        Log.Engine.Trace($"{unit.CharacterName} Rule {i} \"{rule.Name}\" ({source}): unit busy — already cancelled an attack this round");
+                        continue;
+                    }
+                    attackCancelled[unit.UniqueId] = gameTimeSec;
                     Log.Engine.Trace($"  {unit.CharacterName}: {slot.Value} cancels foreign attack in {foreignAttack.Type} (re-issued by the party AI)");
                     var attack = foreignAttack;
                     unit.Commands.InterruptAll(c => ReferenceEquals(c, attack));
@@ -621,6 +631,7 @@ namespace KingmakerTactics.Engine {
             cooldowns.Clear();
             issued.Clear();
             awaitedAttacks.Clear();
+            attackCancelled.Clear();
             notExecutableWarn.Reset();
             lastReactiveTickTime = 0;
             ActiveRuleTracker.Reset();

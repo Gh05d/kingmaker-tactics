@@ -121,8 +121,15 @@ namespace KingmakerTactics.Engine {
             return AbMargin.BestAb(abs);
         }
 
-        // ComputeAB behind the per-evaluation (attacker, enemy) cache.
+        // ComputeAB behind the per-tick (attacker, enemy) cache.
+        static int abCacheFrame = -1;
         static int CachedAB(UnitEntityData ally, UnitEntityData enemy) {
+            // One evaluation tick is one frame: every rule and companion shares the results, since the
+            // rule walks over all units for each ranged attacker.
+            if (abCacheFrame != UnityEngine.Time.frameCount) {
+                CurrentABCache.Clear();
+                abCacheFrame = UnityEngine.Time.frameCount;
+            }
             return AbMargin.GetOrCompute(CurrentABCache, ally, enemy, ComputeAB);
         }
 
@@ -146,7 +153,7 @@ namespace KingmakerTactics.Engine {
         // attack bonus AGAINST THIS ENEMY (see PartyBestAB). `allyPinUniqueId` is optional:
         // empty / null => best AB among the party; set => AllyProvider.Resolve and use that
         // specific ally's AB. Both paths go through the (attacker, enemy) cache, so enemy
-        // lists do not re-trigger the rule for the same pair within one Evaluate.
+        // lists do not re-trigger the rule for the same pair within one tick.
         // Rule-scoped: CurrentOwner is the rule's owning unit (set in Evaluate, cleared in finally).
         // NaN when the party / pinned ally is empty/dead/weaponless or the enemy is null.
         static float ComputeABMinusAC(UnitEntityData enemy, string allyPinUniqueId) {
