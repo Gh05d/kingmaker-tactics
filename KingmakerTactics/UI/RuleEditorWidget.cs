@@ -85,7 +85,7 @@ namespace KingmakerTactics.UI {
             var csf = body.AddComponent<ContentSizeFitter>();
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            bodyScrollRect = scrollObj.AddComponent<ScrollRect>();
+            bodyScrollRect = scrollObj.AddComponent<ClickSafeScrollRect>();
             bodyScrollRect.viewport = viewportRect;
             bodyScrollRect.content = bodyRt;
             bodyScrollRect.horizontal = false;
@@ -135,8 +135,12 @@ namespace KingmakerTactics.UI {
 
                     var (rowObj, _) = UIHelpers.Create($"CondRow_G{gi}_C{ci}", bodyContainer.transform);
                     var widget = rowObj.AddComponent<ConditionRowWidget>();
+                    // Save only, no list rebuild. A text field reports onEndEdit on focus loss, i.e. on
+                    // the mouse-down of the next click; rebuilding the cards there destroyed the control
+                    // under the cursor before mouse-up and swallowed that click (Nexus report 2026-12-22).
+                    // The row rebuilds itself where its layout depends on the edit.
                     widget.Init(condition,
-                        () => { PersistEdit(); onChanged?.Invoke(); },
+                        () => PersistEdit(),
                         () => {
                             group.Conditions.RemoveAt(capturedCi);
                             if (group.Conditions.Count == 0)

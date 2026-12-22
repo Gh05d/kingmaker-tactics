@@ -73,6 +73,11 @@ namespace KingmakerTactics.UI {
 
         public static TacticsPanel Instance => instance;
 
+        // activeInHierarchy, not just isVisible: a canvas teardown destroys panelRoot while
+        // isVisible stays true, and the camera must not stay locked then.
+        public static bool IsOpen => instance != null && instance.isVisible
+            && instance.panelRoot != null && instance.panelRoot.activeInHierarchy;
+
         // Lets external UI (portrait badges) refresh the open panel after
         // flipping TacticsEnabled, so the header toggle label never goes stale.
         // Guards on isVisible (the panel's real visibility flag — the instance
@@ -492,7 +497,7 @@ namespace KingmakerTactics.UI {
             scrollbar.targetGraphic = handleObj.GetComponent<Image>();
 
             // Wire ScrollRect
-            var scroll = scrollObj.AddComponent<ScrollRect>();
+            var scroll = scrollObj.AddComponent<ClickSafeScrollRect>();
             scroll.viewport = viewportRect;
             scroll.content = contentRect;
             scroll.horizontal = false;

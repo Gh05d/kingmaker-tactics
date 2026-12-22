@@ -42,3 +42,11 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 
 - **`RuleEditorWidget` preset mode is the explicit `editsPreset` flag, never `unitId == null`** (Wrath 1.35.1; Kingmaker report 2026-11-09): the Global tab also passes `unitId = null`. Keyed on that, Global edits went to `Presets/` as stray "New Rule" preset files (never into the config), and its `onChanged` (`RefreshRuleList`) turned a build-time `PersistEdit` (spell picker adopting the empty-Guid "(none available)" placeholder) into an endless rebuild loop that hung the game on opening the Global tab. Never call `PersistEdit` from build code unless the value actually changes.
 - **Rotated sprites: check the sprite's native direction, then remember Unity z rotation is counter-clockwise.** `icon_arrow.png` points LEFT; +90° turns it DOWN. v1.32.0 shipped up/down reorder arrows swapped (Nexus report 2026-10-17). Rotation lives once in `Widgets.ArrowUpRotation`; check the direction with an alpha dump of the PNG (PIL), not by looking at the 48 px thumbnail. Kingmaker Tactics carried the same swap through 1.0.3 (DevBridge screenshot 2026-11-10).
+
+## Clicks, drags and the camera (Kingmaker, Deck-measured 2026-12-22)
+
+- **Never rebuild the rule list from a field edit.** `onEndEdit` fires on focus loss, i.e. on the mouse-down of the next click; `RefreshRuleList` then destroys the control under the cursor and the click is lost. A rebuild with ~26 full rule cards also freezes the game for 2.4–3.7 s on the Deck (`Frame with RefreshRuleList` in the mod log). Condition rows only persist; the row rebuilds itself.
+- **Scroll views use `ClickSafeScrollRect`, not `ScrollRect`** — the input module turns > 5 px of movement during a click into a list drag and cancels the click.
+- **`CameraInputBlock` stops edge scroll and wheel zoom while `TacticsPanel.IsOpen`** — `CameraRig` never checks whether the cursor is over UI.
+- **Never set `tmp.outlineWidth` / `outlineColor`** — each setter clones the font material and `TextMeshProUGUI.OnDestroy` does not free it (35 leaked materials per list rebuild). Use `Widgets.ApplyBandOutline`, which shares one material per font.
+- **Testing a click with movement:** move sideways and stay inside the control; in the Deck's desktop mode the window is 800x1280 and buttons are only 13 px tall.

@@ -129,12 +129,29 @@ namespace KingmakerTactics.UI {
             return tmp;
         }
 
+        // One outlined material per font material, shared by all band texts. TMP's outlineWidth /
+        // outlineColor setters clone the material per label, and TextMeshProUGUI.OnDestroy never
+        // frees the clone (IL), so every list rebuild leaked one material per band text and each
+        // label was its own draw call.
+        static readonly Dictionary<Material, Material> bandOutlineMaterials = new Dictionary<Material, Material>();
+
+        static void ApplyBandOutline(TMP_Text tmp) {
+            var source = tmp.fontSharedMaterial;
+            if (source == null) return;
+            if (!bandOutlineMaterials.TryGetValue(source, out var outlined) || outlined == null) {
+                outlined = new Material(source) { name = source.name + " (band outline)" };
+                outlined.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.15f);
+                outlined.SetColor(ShaderUtilities.ID_OutlineColor, Theme.BandTextOutline);
+                bandOutlineMaterials[source] = outlined;
+            }
+            tmp.fontSharedMaterial = outlined;
+        }
+
         public static TextMeshProUGUI BandLabel(GameObject parent, string text, float fontSize,
             TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft, bool italic = false) {
             var tmp = UIHelpers.AddLabel(parent, text, Mathf.Max(14f, fontSize), align, Theme.BandText);
             if (italic) UIHelpers.ApplyItalic(tmp);
-            tmp.outlineWidth = 0.15f;
-            tmp.outlineColor = Theme.BandTextOutline;
+            ApplyBandOutline(tmp);
             return tmp;
         }
 
@@ -384,10 +401,7 @@ namespace KingmakerTactics.UI {
             tmp.enableWordWrapping = false;
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = true;
-            if (onBand) {
-                tmp.outlineWidth = 0.15f;
-                tmp.outlineColor = Theme.BandTextOutline;
-            }
+            if (onBand) ApplyBandOutline(tmp);
 
             // The nested HLG reported 0 width for the TMP child in the game's TMP build (every
             // link collapsed on the Deck), so the root's width is measured and pinned explicitly.
