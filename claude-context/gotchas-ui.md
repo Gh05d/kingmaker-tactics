@@ -46,7 +46,7 @@ Operative rules for `UI/` (TacticsPanel, RuleEditorWidget, ConditionRowWidget, P
 ## Clicks, drags and the camera (Kingmaker, Deck-measured 2026-12-22)
 
 - **Never rebuild the rule list from a field edit.** `onEndEdit` fires on focus loss, i.e. on the mouse-down of the next click; `RefreshRuleList` then destroys the control under the cursor and the click is lost. A rebuild with ~26 full rule cards also freezes the game for 2.4–3.7 s on the Deck (`Frame with RefreshRuleList` in the mod log). Condition rows only persist; the row rebuilds itself.
-- **Scroll views use `ClickSafeScrollRect`, not `ScrollRect`** — the input module turns > 5 px of movement during a click into a list drag and cancels the click.
+- **Scroll views use `ClickSafeScrollRect`, not `ScrollRect`** — the input module turns > 5 px of movement during a click into a list drag and cancels the click. A press on a control becomes a list drag only after 4 % of the screen height vertically (it hands `pointerDrag` back to the input module); popup lists are all buttons, so without that they cannot be dragged on a touchscreen.
 - **`CameraInputBlock` stops edge scroll and wheel zoom while `TacticsPanel.IsOpen`** — `CameraRig` never checks whether the cursor is over UI.
 - **Never set `tmp.outlineWidth` / `outlineColor`** — each setter clones the font material and `TextMeshProUGUI.OnDestroy` does not free it (35 leaked materials per list rebuild). Use `Widgets.ApplyBandOutline`, which shares one material per font.
 - **Testing a click with movement:** move sideways and stay inside the control; in the Deck's desktop mode the window is 800x1280 and buttons are only 13 px tall.

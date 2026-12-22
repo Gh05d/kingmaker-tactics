@@ -242,7 +242,7 @@ namespace KingmakerTactics.UI {
                     if (isBool) {
                         var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
                         // Default before the index: an empty Value showed "No" while storing "true".
-                        if (string.IsNullOrEmpty(condition.Value)) condition.Value = "true";
+                        if (string.IsNullOrEmpty(condition.Value)) { condition.Value = "true"; onChanged?.Invoke(); }
                         int yIdx = string.Equals(condition.Value, "true", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
                         PopupSelector.CreateInRow(root, "CompactBoolValue", 0.30f, yesNo, yIdx, v => {
                             condition.Value = v == 0 ? "true" : "false";
@@ -373,7 +373,7 @@ namespace KingmakerTactics.UI {
 
                     var yesNo = new List<string> { "bool.yes".i18n(), "bool.no".i18n() };
                     // Default before the index: an empty Value showed "No" while storing "true".
-                    if (string.IsNullOrEmpty(condition.Value)) condition.Value = "true";
+                    if (string.IsNullOrEmpty(condition.Value)) { condition.Value = "true"; onChanged?.Invoke(); }
                     int yIdx = string.Equals(condition.Value, "true", StringComparison.OrdinalIgnoreCase)
                         ? 0 : 1;
 
