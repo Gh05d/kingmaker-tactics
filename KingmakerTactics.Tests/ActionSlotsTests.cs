@@ -42,7 +42,7 @@ namespace KingmakerTactics.Tests {
         }
 
         // Kingmaker: UnitSwitchHandEquipmentSet passes CommandType.Move to its base ctor
-        // (engine-verification.md §1) — Wrath's version is Free.
+        // (engine-verification.md §1), as in Wrath.
         [Fact]
         public void switch_weapon_set_is_a_move_action() {
             Assert.Equal(UnitCommand.CommandType.Move,
@@ -56,6 +56,16 @@ namespace KingmakerTactics.Tests {
         [Fact]
         public void switch_weapon_set_needs_cross_slot_check() {
             Assert.True(ActionSlots.NeedsCrossSlotCheck(ActionType.SwitchWeaponSet));
+        }
+
+        [Theory]
+        [InlineData(ActionType.SwitchWeaponSet, true)]
+        [InlineData(ActionType.MoveToTarget, true)]
+        [InlineData(ActionType.MoveAwayFromTarget, true)]
+        [InlineData(ActionType.CastAbility, false)]
+        [InlineData(ActionType.AttackTarget, false)]
+        public void fresh_unanimated_move_holds_lower_rules(ActionType type, bool expected) {
+            Assert.Equal(expected, ActionSlots.HoldsLowerRulesOnceIssued(type));
         }
 
         [Fact]

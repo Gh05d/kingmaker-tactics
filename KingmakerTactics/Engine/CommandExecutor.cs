@@ -359,7 +359,7 @@ namespace KingmakerTactics.Engine {
         }
 
         // UnitSwitchHandEquipmentSet IL (ctor + OnAction): Kingmaker CommandType=Move
-        // (engine-verification.md §1; Wrath: Free), OnAction calls
+        // (engine-verification.md §1; same in Wrath), OnAction calls
         // unit.Body.set_CurrentHandEquipmentSetIndex(idx). It IS a real UnitCommand (queued via
         // Commands.Run), so ActiveRuleTracker can gate on it via issuedCommand. Engine respects
         // Quick Draw and reach-feat timing downstream — we don't model action economy here.

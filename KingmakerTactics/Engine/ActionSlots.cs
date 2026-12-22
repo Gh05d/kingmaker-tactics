@@ -36,7 +36,7 @@ namespace KingmakerTactics.Engine {
                     return abilitySlot ?? UnitCommand.CommandType.Standard;
 
                 // Kingmaker: UnitSwitchHandEquipmentSet is CommandType.Move (engine-verification.md §1;
-                // Wrath: Free). Run(Move) removes the paired Standard, hence the cross-slot check.
+                // same in Wrath). Run(Move) removes the paired Standard, hence the cross-slot check.
                 case ActionType.SwitchWeaponSet:
                     return UnitCommand.CommandType.Move;
 
@@ -127,7 +127,16 @@ namespace KingmakerTactics.Engine {
         /// Standard command through the paired-slot rule.
         /// </summary>
         internal static bool NeedsCrossSlotCheck(ActionType type) {
-            return IssuesAnimatedCommand(type) || ActionValidator.IsWalkAction(type) || type == ActionType.SwitchWeaponSet;
+            return IssuesAnimatedCommand(type) || HoldsLowerRulesOnceIssued(type);
+        }
+
+        /// <summary>
+        /// Move commands the cross-slot check cannot see as an occupant (it looks at
+        /// UnitUseAbility / UnitAttack only). Once one is issued, a lower Standard or Move
+        /// rule in the same tick would remove it again, so the evaluator holds those rules.
+        /// </summary>
+        internal static bool HoldsLowerRulesOnceIssued(ActionType type) {
+            return ActionValidator.IsWalkAction(type) || type == ActionType.SwitchWeaponSet;
         }
 
         /// <summary>
