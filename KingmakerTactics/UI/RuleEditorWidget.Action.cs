@@ -32,6 +32,8 @@ namespace KingmakerTactics.UI {
             var actionNames = EnumLabels.NamesFor<ActionType>();
             PopupSelector.CreateInRow(row, "ActionType", 0.27f, actionNames,
                 (int)rule.Action.Type, idx => {
+                    bool cooldownRowChanges = CooldownPolicy.HasCooldown(rule.Action.Type)
+                        != CooldownPolicy.HasCooldown((ActionType)idx);
                     rule.Action.Type = (ActionType)idx;
                     rule.Action.AbilityId = "";
                     var defaultBracket = TargetDefaults.MoveBracketForAction((ActionType)idx, rule.Action.MoveWithin);
@@ -50,7 +52,8 @@ namespace KingmakerTactics.UI {
                         RebuildBody();
                         return;
                     }
-                    RefreshSpellSelector((ActionType)idx);
+                    if (cooldownRowChanges) RebuildBody();
+                    else RefreshSpellSelector((ActionType)idx);
                     PersistEdit();
                 }).WithHelp(i => HelpKeys.For((ActionType)i).i18n());
 

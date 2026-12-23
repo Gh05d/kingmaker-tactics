@@ -1,10 +1,12 @@
 using TMPro;
 using UnityEngine;
+using KingmakerTactics.Engine;
 using KingmakerTactics.Localization;
 
 namespace KingmakerTactics.UI {
     public partial class RuleEditorWidget {
         void SetupCooldownRow(Transform parent) {
+            if (!CooldownPolicy.HasCooldown(rule.Action.Type)) return;
             var row = Widgets.Row(parent, "CooldownRow", Theme.RowHeight);
 
             var (lbl, _) = UIHelpers.Create("CdLabel", row.transform);

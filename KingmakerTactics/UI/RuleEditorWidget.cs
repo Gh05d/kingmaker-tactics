@@ -6,6 +6,7 @@ using Kingmaker.EntitySystem.Entities;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using KingmakerTactics.Engine;
 using KingmakerTactics.Localization;
 using KingmakerTactics.Logging;
 using KingmakerTactics.Models;
@@ -241,11 +242,13 @@ namespace KingmakerTactics.UI {
                              || rule.Action.Type == ActionType.CastAbility;
             int fallbackCount = chainCapable ? (rule.Action.FallbackAbilityIds?.Count ?? 0) : 0;
 
+            int cooldownRows = CooldownPolicy.HasCooldown(rule.Action.Type) ? 1 : 0;
+
             // Rows rendered by RebuildBody, in order (keep in sync with it):
             // header | IF label | cond rows | per-group add row (or AddFirstCond) | (groups-1) OR dividers
-            // | flourish | action row | fallback rows | [+Fallback row] | target row | cooldown row
+            // | flourish | action row | fallback rows | [+Fallback row] | target row | [cooldown row]
             int rows = (hideHeader ? 0 : 1) + 1 + condCount + Mathf.Max(groupCount, 1) + Mathf.Max(0, groupCount - 1)
-                + 1 + 1 + fallbackCount + (chainCapable ? 1 : 0) + 1 + 1;
+                + 1 + 1 + fallbackCount + (chainCapable ? 1 : 0) + 1 + cooldownRows;
             float height = headerH
                 + Theme.SectionLabelHeight
                 + condCount * Theme.RowHeight
@@ -256,7 +259,7 @@ namespace KingmakerTactics.UI {
                 + fallbackCount * Theme.RowHeight
                 + (chainCapable ? Theme.InlineRowHeight : 0f)
                 + Theme.RowHeight                           // target
-                + Theme.RowHeight                           // cooldown
+                + cooldownRows * Theme.RowHeight            // cooldown
                 + Mathf.Max(0, rows - 1) * bodySpacing
                 + pad;
             layoutElement.preferredHeight = Mathf.Clamp(height, Theme.MinCardHeight, Theme.MaxCardHeight);
