@@ -34,7 +34,6 @@ namespace KingmakerTactics.Tests {
 
         [Theory]
         [InlineData(ActionType.AttackTarget)]
-        [InlineData(ActionType.DoNothing)]
         public void fixed_standard_types_ignore_the_supplied_slot(ActionType type) {
             Assert.Equal(UnitCommand.CommandType.Standard, ActionSlots.Classify(type, null));
             Assert.Equal(UnitCommand.CommandType.Standard,
@@ -43,6 +42,13 @@ namespace KingmakerTactics.Tests {
 
         // Kingmaker: UnitSwitchHandEquipmentSet passes CommandType.Move to its base ctor
         // (engine-verification.md §1), as in Wrath.
+        [Fact]
+        public void DoNothing_claims_no_slot_so_no_slot_check_can_skip_it() {
+            Assert.Null(ActionSlots.Classify(ActionType.DoNothing, null));
+            Assert.Null(ActionSlots.Classify(ActionType.DoNothing, UnitCommand.CommandType.Standard));
+            Assert.False(ActionSlots.IsGated(ActionSlots.Classify(ActionType.DoNothing, null)));
+        }
+
         [Fact]
         public void switch_weapon_set_is_a_move_action() {
             Assert.Equal(UnitCommand.CommandType.Move,
@@ -348,9 +354,8 @@ namespace KingmakerTactics.Tests {
         }
 
         [Fact]
-        public void walks_and_DoNothing_bypass_the_action_budget() {
+        public void walks_bypass_the_action_budget_every_other_type_uses_it() {
             Assert.False(ActionSlots.UsesActionBudget(ActionType.MoveToTarget));
-            Assert.False(ActionSlots.UsesActionBudget(ActionType.DoNothing));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.CastSpell));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.AttackTarget));
             Assert.True(ActionSlots.UsesActionBudget(ActionType.CastAbility));
