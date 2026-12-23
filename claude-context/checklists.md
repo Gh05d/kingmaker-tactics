@@ -20,6 +20,10 @@ Read the matching checklist COMPLETELY before adding a new enum member — every
 
 - **Position-Conditions checklist**: a new positional `ConditionProperty` (e.g. `IsFlanked`, `AdjacentEnemyCount`) needs SIX sites: enum entry, `EvaluateUnitProperty`, `MatchesPropertyThreshold`, both `isBool` chains in `ConditionRowWidget` (bool props only), `GetPropertiesForSubject` (per scope it should appear in — mirror `IsSummon`/`IsPet`, NOT `IsFlanked`), i18n × 5. Numeric props also go into `propNeedsOperator` in `ConditionRowWidget`, else the AllyCount path forces `=`. **The `GetPropertiesForSubject` site was missing from this checklist through 1.19.0** — both `IsFlanked` and `AdjacentEnemyCount` shipped wired everywhere EXCEPT the subject lists, so they were never selectable in the dropdown (JSON-only) until 1.19.x backfilled them. ([deep-dive](../docs/wrath-api-deep-dive.md#position-conditions))
 
+## New computed numeric enemy `ConditionProperty` (margins, SIX sites)
+
+- Mirror `MobilityMinusCMD` (1.3.0): enum entry (APPEND) + pinned index in a test; `EvaluateUnitProperty` with `IsEnemyScope` check; `MatchesPropertyThreshold` (count rows, default is `false`; pass no `Value2`, it holds the count); `ConditionRowWidget` `propNeedsOperator`; `GetPropertiesForSubject` for Enemy/picks AND EnemyCount; i18n × 5 (`enum.property.*` + `help.property.*`). The tooltip names what the value ignores (immunities, required toggles).
+
 ## New value-list `ConditionProperty` (NINE sites)
 
 - **Value-list `ConditionProperty` checklist** (property + value-from-list + =/≠, the HasCondition/CreatureType/Alignment family): NINE sites — enum entry; BOTH evaluator switches (`EvaluateUnitProperty` + `MatchesPropertyThreshold` in `ConditionEvaluator.UnitProperty.cs`); `ConditionRowWidget` (count-path eq-op group + `usesEqOp` + a render branch + `GetValueKeysForProperty` + `GetValueLabelsForProperty` + `GetPropertiesForSubject` per scope); `EnumLabels` Keys/Labels; i18n × 5. Mirror `HasDescriptorEffect` / `ImmuneToEnergy` (1.17.3).

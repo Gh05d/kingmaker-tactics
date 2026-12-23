@@ -60,7 +60,7 @@ Führe alle Checks aus, bevor du irgendetwas änderst.
    ```
    ./tools/unported-wrath-fixes.sh
    ```
-   Meldet es `missing: …`: Abbruch und dem User die Liste zeigen (portieren oder als Wrath-only in `SKIP` eintragen, siehe CLAUDE.md §Release Process).
+   Meldet es `missing: …` außer den in CLAUDE.md §Release Process genannten bekannten Einträgen: Abbruch und dem User die Liste zeigen (portieren oder als Wrath-only in `SKIP` eintragen, siehe CLAUDE.md §Release Process).
 
 ---
 
