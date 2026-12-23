@@ -318,8 +318,13 @@ namespace KingmakerTactics.Engine {
         /// </summary>
         static HealEnergyType ClassifyHeal(BlueprintAbility blueprint) {
             if (blueprint == null) return HealEnergyType.None;
-            string n = (blueprint.name ?? "").ToLowerInvariant();
-            string d = (blueprint.Name ?? "").ToLowerInvariant();
+            return ClassifyHealByName(blueprint.name, blueprint.Name);
+        }
+
+        /// <summary>Pure core of <see cref="ClassifyHeal"/>: internal and display name in, energy type out.</summary>
+        internal static HealEnergyType ClassifyHealByName(string internalName, string displayName) {
+            string n = (internalName ?? "").ToLowerInvariant();
+            string d = (displayName ?? "").ToLowerInvariant();
 
             // Negative first: defence-in-depth against future Positive-keyword changes that
             // might overlap (e.g. "channel" alone). The current Positive table requires
@@ -347,7 +352,7 @@ namespace KingmakerTactics.Engine {
 
         static bool MatchesNegativeKeyword(string n) {
             return n.Contains("inflict")
-                || n.Contains("harm")
+                || n.Replace("charm", "").Contains("harm")   // Harm, but not Charm Person
                 || n.Contains("channel negative")
                 // German display names
                 || n.Contains("wunden zufügen")
